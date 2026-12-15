@@ -1,0 +1,569 @@
+{
+  "guilds": {
+    "1248635413179142288": {
+      "mod_log_channel": null,
+      "ticket_category": 1264973917978890352,
+      "ticket_support_role": 1452434503485096138,
+      "ticket_log_channel": 1534030649323946004,
+      "ticket_panel_message": 1534042627593469992,
+      "ticket_panel_channel": 1264973961670824100,
+      "ticket_panel_title": "HectorHosting Customer Support Center",
+      "ticket_panel_description": "Welcome to the **HectorHosting Customer Support Center**. We are committed to providing fast, reliable, and professional assistance to all our customers.\nIf you require help with server purchases, technical issues, partnership opportunities, billing inquiries, or any other service-related matter, simply select the appropriate category below to create a support ticket. Our support team will review your request and respond as soon as possible.",
+      "ticket_panel_footer": null,
+      "ticket_types": [
+        {
+          "key": "1",
+          "label": "Purchase a Service",
+          "description": "Purchase a New Hosting Service",
+          "emoji": null,
+          "category": 1534036996362735786,
+          "support_role": 1454059848764489728,
+          "log_channel": 1534030649323946004
+        },
+        {
+          "key": "2",
+          "label": "Technical Support",
+          "description": "Report issues or Request Technical Assistance",
+          "emoji": null,
+          "category": 1534037953859424266,
+          "support_role": 1452434503485096138,
+          "log_channel": 1534030649323946004
+        },
+        {
+          "key": "3",
+          "label": "Partnership Queries",
+          "description": "Business Partnerships and Collaborations",
+          "emoji": null,
+          "category": 1534038747602227250,
+          "support_role": 1452434503485096138,
+          "log_channel": 1534030649323946004
+        },
+        {
+          "key": "4",
+          "label": "Recruitment",
+          "description": "Apply for an Open Staff Position.",
+          "emoji": null,
+          "category": 1534041690795409518,
+          "support_role": 1452434503485096138,
+          "log_channel": 1534030649323946004
+        }
+      ],
+      "ticket_type_counter": 4,
+      "ticket_counter": 9,
+      "tickets": {
+        "1534571945155104828": {
+          "opener": 839057284217831435,
+          "claimed_by": null,
+          "status": "open",
+          "reason": "Fivem Hosting",
+          "type": "Purchase a Service",
+          "log_channel": 1534030649323946004,
+          "created_at": "2026-08-05T14:41:02.806378+00:00"
+        },
+        "1535902556029714504": {
+          "opener": 1455210289787179193,
+          "claimed_by": null,
+          "status": "open",
+          "reason": "I want to buy a server for mc",
+          "type": "Purchase a Service",
+          "log_channel": 1534030649323946004,
+          "created_at": "2026-08-09T06:48:25.196484+00:00"
+        },
+        "1537116615601295431": {
+          "opener": 852834240647397396,
+          "claimed_by": null,
+          "status": "open",
+          "reason": "VPS QUERY",
+          "type": "Purchase a Service",
+          "log_channel": 1534030649323946004,
+          "created_at": "2026-08-12T15:12:39.609644+00:00"
+        }
+      },
+      "warnings": {},
+      "status_java": null,
+      "status_bedrock": null,
+      "status_servers": [],
+      "status_panel_channel": null,
+      "status_panel_message": null,
+      "reviews_channel": 1345103666692096010,
+      "reviews": [
+        {
+          "rating": 4,
+          "reviewer_id": 1485980476148547585,
+          "reviewer_name": "luci_fer2.",
+          "text": "Excellent hosting service! The server setup was quick, performance has been smooth, and support responded very fast whenever I needed assistance. Highly recommended!",
+          "at": "2026-08-04T02:27:55.463180+00:00",
+          "number": 1
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1281881762808729610,
+          "reviewer_name": "wiperpc_90928",
+          "text": "Nice service good host nice performance also all good about this host there service is also excellent and 24/7 service they help in all conditions",
+          "at": "2026-08-04T03:49:57.645435+00:00",
+          "number": 2
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1373168213826998404,
+          "reviewer_name": "darkxd701",
+          "text": "best host i see",
+          "at": "2026-08-27T09:32:20.458046+00:00",
+          "number": 3
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1361632825182261258,
+          "reviewer_name": "itmejk.",
+          "text": "Best hosting",
+          "at": "2026-08-28T09:47:14.864154+00:00",
+          "number": 4
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 865089306245726218,
+          "reviewer_name": "sw410",
+          "text": "Got a better hosting experience with Hector Hosting, Thanks for your service!",
+          "at": "2026-09-20T02:34:09.981751+00:00",
+          "number": 5
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1120397731605794906,
+          "reviewer_name": "crizzhhh",
+          "text": "HectorHosting is actually goated ngl \ud83d\ude2d\ud83d\udd25\nCrazy performance, lowkey insane ping, and the Ryzen 9 node is cooking. No lag, no random bs, just W hosting fr \ud83d\udcaf",
+          "at": "2026-09-20T06:06:54.223671+00:00",
+          "number": 6
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1387804644553523323,
+          "reviewer_name": "sudu_annan",
+          "text": "Good as heaven",
+          "at": "2026-09-20T13:17:39.201961+00:00",
+          "number": 7
+        },
+        {
+          "rating": 2,
+          "reviewer_id": 1504145650466685048,
+          "reviewer_name": "reezthegoat_",
+          "text": "Facing problem in helix network because of the hosting issue so 2 star rating get some skill or better infrastructure",
+          "at": "2026-09-23T15:58:52.590647+00:00",
+          "number": 8
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1526952780374212678,
+          "reviewer_name": "idonthavefriends.67",
+          "text": "GOATED",
+          "at": "2026-09-26T04:15:04.666231+00:00",
+          "number": 9
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1286613884928528418,
+          "reviewer_name": "sm_don",
+          "text": "BEST HOST",
+          "at": "2026-09-30T14:22:31.002525+00:00",
+          "number": 10
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1486232286268751982,
+          "reviewer_name": "usbuskistan",
+          "text": "Best Host \u2b50. I get a bot host From Hector hosting \ud83d\udda4 \ud83d\udc9c Litterly That was too good Also my Friend says Give Hector 5 rating Because it was too good Also i buyed A server. Im also giving the server 5 \u2b50 even i don't tryed yet But i know it's Hector hosting \ud83d\udda4 \ud83d\udc9c Thx For your good service\n\n\u2014 Disirre",
+          "at": "2026-10-03T11:23:22.658674+00:00",
+          "number": 11
+        },
+        {
+          "rating": 4,
+          "reviewer_id": 1016349049747677294,
+          "reviewer_name": "abel5372",
+          "text": "I\u2019ve been using Hector Hosting for about a month, and so far, the experience has been really good. The server runs smoothly, and the staff are always willing to help with any issues. There have been a few problems with customer handling, but they\u2019re open to feedback and ready to fix them. Overall, a reliable hosting service with a helpful team.",
+          "at": "2026-10-08T10:13:58.430907+00:00",
+          "number": 12
+        },
+        {
+          "rating": 4,
+          "reviewer_id": 843433447426228234,
+          "reviewer_name": "4tg_eagle",
+          "text": "NICE HOST CHEAPER RATES AND HIGH DISK SPACE BEST HOSTING",
+          "at": "2026-10-15T09:09:33.161487+00:00",
+          "number": 13
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 815960154872872970,
+          "reviewer_name": "lukywithe_",
+          "text": "Great servers, just bought the premium plans from them for my minecraft server a few days ago and the performance is really great. The server hasn\u2019t experienced any downtime because of the strong ddos protection with ovh as their isp . Handling many many players and tons of plugins at once, the ryzen 9 9950x really handles it well. Their support team also deserves the full 5 stars, replying quickly on time and not just only listening but also helping me. Recommended to buy.",
+          "at": "2026-10-17T14:21:35.991307+00:00",
+          "number": 14
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1373168213826998404,
+          "reviewer_name": "vxm_dark",
+          "text": "Seen Host Must Try",
+          "at": "2026-10-18T08:21:25.619505+00:00",
+          "number": 15
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1121771203259015248,
+          "reviewer_name": "sahl2419",
+          "text": "Good service and good server I like it very well. Whatever iam satisfied \ud83d\ude42",
+          "at": "2026-11-04T04:06:57.847055+00:00",
+          "number": 16
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1373168213826998404,
+          "reviewer_name": "vxm_dark",
+          "text": "The Best Host \n24/7 Admin Support \nMust Try",
+          "at": "2026-11-08T04:47:06.858837+00:00",
+          "number": 17
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1450493967266222257,
+          "reviewer_name": "its.me._.rj",
+          "text": "I did not buy something, but the support is so good every staff is active and responsible \n\n              THANK YOU HECTOR HOSTING,\n                                      ZEPHYROX",
+          "at": "2026-11-16T17:25:52.895385+00:00",
+          "number": 18
+        },
+        {
+          "rating": 3,
+          "reviewer_id": 607223279153053716,
+          "reviewer_name": "frokael",
+          "text": "Staff not responding when it matters",
+          "at": "2026-11-21T07:03:42.085927+00:00",
+          "number": 19
+        },
+        {
+          "rating": 1,
+          "reviewer_id": 1175666982134239352,
+          "reviewer_name": "dhyan_alive",
+          "text": "no staff respond",
+          "at": "2026-11-21T07:04:18.872837+00:00",
+          "number": 20
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1413798213651271741,
+          "reviewer_name": "shecallmedaniel",
+          "text": "great service bro loved the owner the owner is so geniune and humble bro",
+          "at": "2026-11-25T15:19:42.359367+00:00",
+          "number": 21
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1363420347378176015,
+          "reviewer_name": "immortalashdc",
+          "text": "W HOSTING LIKE IT.. MUST TRY",
+          "at": "2026-12-02T11:14:06.925113+00:00",
+          "number": 22
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1510128103081639956,
+          "reviewer_name": "rip_anandxd_yt",
+          "text": "It's good for 5 invite you getting a server",
+          "at": "2026-12-07T18:29:17.943186+00:00",
+          "number": 23
+        },
+        {
+          "rating": 5,
+          "reviewer_id": 1201533641315057668,
+          "reviewer_name": "d4imos.777",
+          "text": "\u2b50\u2b50\u2b50\u2b50\u2b50\n\nExcellent hosting service! The performance is smooth, server runs well, and the support is really helpful. Great value for money and a reliable choice for Minecraft server hosting. Highly recommended! \u2764\ufe0f",
+          "at": "2026-12-08T03:51:36.103175+00:00",
+          "number": 24
+        }
+      ],
+      "review_counter": 24,
+      "panels": {
+        "info": {
+          "title": "HOST INFORMATION",
+          "description": "In **HectorHosting** We deliver reliable, high-performance hosting solutions designed for gamers, developers, and communities. Our infrastructure is built to provide exceptional speed, stability, and 24/7 uptime.\n### \u25c6 Our Services\n\n\u25b8 Minecraft Hosting\n\u25b8 GTA FiveM Hosting\n\u25b8 SA-MP Hosting\n\u25b8 Palworld Hosting\n\u25b8 Hytale Hosting\n\u25b8 Rust Hosting\n\u25b8 Web Hosting\n\u25b8 Discord Bot Hosting\n\u25b8 Virtual Private Server (VPS)\n\u25b8 Virtual Dedicated Server (VDS)\n### \u25c6 Why Choose HectorHosting?\n\n\u25b8 Enterprise-grade hardware\n\u25b8 Ultra-fast NVMe SSD storage\n\u25b8 Advanced DDoS protection\n\u25b8 Instant server deployment\n\u25b8 99.9%+ uptime\n\u25b8 Fast, professional support\n\nThank you for choosing HectorHosting. If you need assistance, please open a support ticket, and our team will be happy to help.",
+          "footer": "LAST UPDATED IN 04 - 08 - 2026",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Policies",
+              "description": "Rules and Regulations",
+              "emoji": null,
+              "response_title": "\u25c6 HectorHosting Hosting Policy",
+              "response_body": "To maintain a secure, reliable, and high-performance hosting environment, all customers are required to comply with the following policies. These terms apply to every service provided by HectorHosting.\n### \u25c6 1. Acceptable Use\n\nThe following activities are strictly prohibited on all HectorHosting services:\n\n\u2022 Illegal or fraudulent activities\n\u2022 Distributed Denial-of-Service (DDoS) attacks or network abuse\n\u2022 Distribution of malware, phishing content, or malicious software\n\u2022 Spam, unsolicited advertising, or bulk messaging\n\u2022 Copyright infringement or unauthorized distribution of protected content\n\nViolation of this policy may result in the immediate suspension or permanent termination of services without prior notice.\n### \u25c6 2. Fair Resource Usage\n\nTo ensure consistent performance for all customers:\n\n\u2022 Services must not be used to intentionally overload system resources.\n\u2022 Excessive or abusive CPU, RAM, storage, or network usage may result in temporary limitations or suspension.\n\u2022 Customers are expected to use allocated resources responsibly and in accordance with their purchased plan.\n### \u25c6 3. Customer Security\n\nCustomers are solely responsible for the security and management of their hosted services.\n\n\u2022 Protect account credentials, passwords, and API keys.\n\u2022 Keep software and applications up to date.\n\u2022 HectorHosting is not responsible for losses resulting from compromised accounts, insecure configurations, or customer negligence.\n### \u25c6 4. Data & Backups\n\nCustomers are responsible for maintaining their own backups.\n\nHectorHosting does not guarantee recovery of lost or corrupted data resulting from hardware failures, software issues, accidental deletion, cyberattacks, or user error.\n### \u25c6 5. Billing & Payments\n\n\u2022 Services are activated only after successful payment.\n\u2022 All invoices must be paid before their due date to avoid service interruption.\n\u2022 Refund requests are processed in accordance with the HectorHosting Refund Policy.\n### \u25c6 6. Technical Support\n\nTechnical support is provided exclusively through the official HectorHosting Discord Ticket System.\n\nSupport includes assistance with hosting-related services and infrastructure. Custom software development, plugin installation, script creation, or application configuration is not included unless explicitly stated.\n### \u25c6 7. Policy Violations\n\nFailure to comply with these policies may result in one or more of the following actions:\n\n\u2022 First Violation \u2014 Official Warning\n\u2022 Repeated Violations \u2014 Temporary Service Suspension\n\u2022 Severe or Malicious Violations \u2014 Immediate Service Termination without Refund\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n**By purchasing, accessing, or using any HectorHosting service, you acknowledge that you have read, understood, and agreed to comply with these Hosting Policies. HectorHosting reserves the right to modify these policies at any time to ensure the security, stability, and integrity of its services.**"
+            },
+            {
+              "key": "2",
+              "label": "Links",
+              "description": "Access our Official Resources",
+              "emoji": null,
+              "response_title": "Useful Links",
+              "response_body": "Stay connected with HectorHosting through our official channels. Access our reviews, contact us directly, and follow us for the latest updates.\n\n**\u25b8 Trustpilot Reviews**\nhttps://www.trustpilot.com/review/hector.host\n\n**\u25b8 Contact Number**\n+91 90489 94076\n\n**\u25b8 Instagram**\nhttps://www.instagram.com/hector.host/"
+            },
+            {
+              "key": "3",
+              "label": "Refund Policy",
+              "description": "View our Refund Terms and Eligibility.",
+              "emoji": null,
+              "response_title": "\u25c6 HectorHosting Refund Policy",
+              "response_body": "At **HectorHosting**, we are committed to providing reliable and high-quality hosting services. Please review our Refund Policy carefully before purchasing any service.\n### \u25c6 1. Refund Eligibility\n\nRefund requests will only be considered under the following conditions:\n\n\u2022 Requests must be submitted within **24 hours** of the initial purchase.\n\u2022 Refunds are issued only if the issue or error was caused directly by HectorHosting.\n\u2022 Services that have been extensively used, modified, or consumed may not be eligible for a refund.\n### \u25c6 2. Non-Refundable Services\n\nThe following services are **not eligible for refunds**:\n\n\u2022 Virtual Dedicated Servers (VDS)\n\u2022 Virtual Private Servers (VPS)\n\u2022 Domain Registrations\n\u2022 Custom Configurations or Setup Services\n\u2022 Service Renewals, Upgrades, or Add-ons\n### \u25c6 3. Service Suspension & Policy Violations\n\nNo refunds will be issued if a service is suspended or terminated due to violations of the HectorHosting Terms of Service or Hosting Policies.\n### \u25c6 4. Payment Disputes\n\nCustomers are required to contact our Support Team before initiating a payment dispute or chargeback.\n\nUnauthorized chargebacks may result in:\n\n\u2022 Immediate suspension of all active services.\n\u2022 Permanent termination of the customer account.\n\u2022 Restriction from purchasing future HectorHosting services.\n### \u25c6 5. Refund Request Process\n\nTo request a refund:\n\n\u2022 Open a support ticket through the official HectorHosting Discord server.\n\u2022 Provide your Order ID or Service ID.\n\u2022 Clearly explain the reason for your refund request.\n\u2022 Our team will review your request and respond as soon as possible.\n\nApproved refunds are generally processed within **1\u20137 business days**, depending on the payment provider.\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n**By purchasing or using any HectorHosting service, you acknowledge that you have read, understood, and agreed to this Refund Policy. HectorHosting reserves the right to modify this policy at any time without prior notice.**"
+            }
+          ],
+          "option_counter": 3,
+          "published": [
+            {
+              "channel_id": 1264973969153589330,
+              "message_id": 1534017847666413640
+            },
+            {
+              "channel_id": 1264973936819703872,
+              "message_id": 1534021887326294017
+            }
+          ]
+        },
+        "high": {
+          "title": "PREMIUM RYZEN GAME SERVERS",
+          "description": "**\u25c8 AMD Ryzen\u2122 9 9950X @ 5.7GHz**\n\u25b8 OVH Datacenter\n\u25b8 OVH VAC DDoS Protection\n\u25b8 Premium Pricing \u2022 Starting at \u20b999/month\n\u25b8 Mumbai, India \u2022 Optimized for Low-Latency Connectivity\n\n### AVAILABLE SERVICES\n\n**Minecraft Servers**\n\u25b8 High-performance Minecraft hosting\n\n**FiveM Servers**\n\u25b8 Powerful FiveM hosting for RP & custom servers\n\n**SA-MP Servers**\n\u25b8 Reliable SA-MP hosting for Roleplay & custom gamemodes",
+          "footer": "\u25b8 Instant Deployment \u2022 Premium Hardware \u2022 24/7 Support",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Minecraft",
+              "description": "Starting at Just \u20b9149/Month",
+              "emoji": null,
+              "response_title": "HIGH PERFORMANCE MINECRAFT SERVERS",
+              "response_body": "\u258c Game server : Minecraft\n\u258c Powered by: AMD Ryzen\u2122 9 9950X @ 5.7 GHz\n\u258c Memory: DDR5 High-Speed Memory\n\u258c Storage: Enterprise NVMe SSD\n\u258c Location: Mumbai, India\n\u258c DDoS Protection: OVH VAC Shield\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR PULSE\n\u258c CPU: 100% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 2 GB DDR5\n\u258c Storage: 15 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9149/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR PULSE+\n\u258c CPU: 100% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 4 GB DDR5\n\u258c Storage: 20 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9349/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR NOVA\n\u258c CPU: 300% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 8 GB DDR5\n\u258c Storage: 50 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9799/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR TITAN\n\u258c CPU: 300% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 12 GB DDR5\n\u258c Storage: 70 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b91,299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR INFINITY\n\u258c CPU: 400% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 16 GB DDR5\n\u258c Storage: 100 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b91,799/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR OMEGA\n\u258c CPU: 500% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 24 GB DDR5\n\u258c Storage: 120 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b92,299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR APEX\n\u258c CPU: 600% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 32 GB DDR5\n\u258c Storage: 150 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b92,899/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 AMD Ryzen\u2122 9 9950X High-Frequency Processor\n\u25c8 High-Speed DDR5 Memory\n\u25c8 Enterprise NVMe SSD Storage\n\u25c8 Mumbai, India Datacenter\n\u25c8 Optimized for Minecraft\n\u25c8 Data Migration from Another Host Available\n\u25c8 Instant Server Deployment\n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\u279c **Create a Ticket to Purchase** <#1264973961670824100>"
+            },
+            {
+              "key": "2",
+              "label": "FiveM",
+              "description": "Starting at Just \u20b9170/Month",
+              "emoji": null,
+              "response_title": "HIGH PERFORMANCE FIVEM GAME SERVERS",
+              "response_body": "\u258c Game Server: FiveM\n\u258c Powered by:  AMD Ryzen\u2122 9 9950X @ 5.7 GHz\n\u258c Memory: DDR5 High-Speed Memory\n\u258c Storage: NVMe SSD\n\u258c Datacenter: Mumbai, India\n\u258c DDoS Protection: Cloudflare Transit\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 1\n\u258c CPU: 150%\n\u258c Memory: 2 GB DDR5 ECC\n\u258c Storage: 20 GB NVMe SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Port Allocations: 1\n\u258c Price: \u20b9170/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 2\n\u258c CPU: 200%\n\u258c Memory: 4 GB DDR5 ECC\n\u258c Storage: 30 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Port Allocations: 1\n\u258c Price: \u20b9340/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 3\n\u258c CPU: 300%\n\u258c Memory: 6 GB DDR5 ECC\n\u258c Storage: 60 GB NVMe SSD\n\u258c Backups:3\n\u258c Databases: 2\n\u258c Port Allocations: 1\n\u258c Price: \u20b9550/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 4\n\u258c CPU: 500%\n\u258c Memory: 8 GB DDR5 ECC\n\u258c Storage: 100 GB NVMe SSD\n\u258c Backups: 3\n\u258c Databases: 2\n\u258c Port Allocations: 2\n\u258c Price: \u20b9820/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 5\n\u258c CPU: 800%\n\u258c Memory: 12 GB DDR5 ECC\n\u258c Storage: 150 GB NVMe SSD\n\u258c Backups: 4\n\u258c Databases: 2\n\u258c Port Allocations: 2\n\u258c Price: \u20b91,170/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 6\n\u258c CPU: 1200%\n\u258c Memory: 14 GB DDR5 ECC\n\u258c Storage: 180 GB NVMe SSD\n\u258c Backups: 5\n\u258c Databases: 3\n\u258c Port Allocations: 3\n\u258c Price: \u20b91,850/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u250c HTR FIVEM 7 \n\u258c CPU: 1600%\n\u258c Memory: 24 GB DDR5 ECC\n\u258c Storage: 220 GB NVMe SSD\n\u258c Backups: 5\n\u258c Databases: 4\n\u258c Port Allocations: 3\n\u258c Price: \u20b92,420/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 Enterprise DDR5 ECC Memory\n\u25c8 NVMe SSD Storage\n\u25c8 Mumbai, India Datacenter\n\u25c8 Cloudflare Transit DDoS Protection\n\u25c8 Optimized for FiveM Game Hosting\n\u25c8 Data Migration from Another Host Available\n\u25c8 Instant Server Deployment\n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\u279c **Create ticket for purchase** <#1264973961670824100>"
+            },
+            {
+              "key": "3",
+              "label": "SA-MP",
+              "description": "Starting at Just \u20b999/Month",
+              "emoji": null,
+              "response_title": "HIGH PERFORMANCE SA-MP GAME SERVERS",
+              "response_body": "\u258c Game Server : SA-MP\n\u258c Powered by: AMD Ryzen\u2122 9 9950X @ 5.7 GHz\n\u258c Memory: DDR5 High-Speed Memory\n\u258c Storage: Enterprise NVMe SSD\n\u258c Location: Mumbai, India\n\u258c DDoS Protection: Cloudflare Magic Transit\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR STREET\n\u258c CPU: 100% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 2 GB DDR5\n\u258c Storage: 20 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9169/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR ROGUE\n\u258c CPU: 200% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 4 GB DDR5\n\u258c Storage: 35 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR VANGUARD\n\u258c CPU: 300% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 6 GB DDR5\n\u258c Storage: 50 GB NVMe SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9449/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR DOMINION\n\u258c CPU: 400% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 8 GB DDR5\n\u258c Storage: 70 GB NVMe SSD\n\u258c Backups: 3\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9649/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR EMPIRE\n\u258c CPU: 500% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 12 GB DDR5\n\u258c Storage: 100 GB NVMe SSD\n\u258c Backups: 3\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9899/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR SOVEREIGN\n\u258c CPU: 600% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 16 GB DDR5\n\u258c Storage: 140 GB NVMe SSD\n\u258c Backups: 4\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b91,199/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR OVERLORD\n\u258c CPU: 800% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 24 GB DDR5\n\u258c Storage: 180 GB NVMe SSD\n\u258c Backups: 5\n\u258c Databases: 3\n\u258c Additional Ports: 1\n\u258c Price: \u20b91,599/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR NETWORK\n\u258c CPU: 1000% \u2022 AMD Ryzen\u2122 9 9950X\n\u258c Memory: 32 GB DDR5\n\u258c Storage: 250 GB NVMe SSD\n\u258c Backups: 6\n\u258c Databases: 3\n\u258c Additional Ports: 1\n\u258c Price: \u20b91,999/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 AMD Ryzen\u2122 9 9950X High-Frequency Processor\n\u25c8 High-Speed DDR5 Memory\n\u25c8 Enterprise NVMe SSD Storage\n\u25c8 Mumbai, India Datacenter\n\u25c8 Cloudflare Magic Transit DDoS Protection\n\u25c8 SA-MP & Open.MP Eggs Available\n\u25c8 Data Migration from Another Host Available\n\u25c8 Instant Server Deployment\n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\u279c **Create a Ticket to Purchase** <#1264973961670824100>"
+            }
+          ],
+          "option_counter": 3,
+          "published": [
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1536540878808817687
+            },
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1536543808261464235
+            },
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1537936517845221376
+            },
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1537944407708405770
+            },
+            {
+              "channel_id": 1348027650702184478,
+              "message_id": 1537955923472023592
+            }
+          ]
+        },
+        "budgetserver": {
+          "title": "BUDGET INTEL GAME SERVERS",
+          "description": "**\u25c8 Intel Xeon E5-2630 v3 @3.20GHz**\n\u25b8 Premium Datacenter\n\u25b8 Affordable Pricing \u2022 Starting at Just \u20b949/Month\n\u25b8 Kerala, India \u2022 Optimized for Low-Latency Connectivity\n\n### AVAILABLE SERVICES\n\n**Minecraft Servers**\n\u25b8 Reliable Minecraft hosting\n\n**FiveM Servers**\n\u25b8 Powerful FiveM hosting for RP & custom servers\n\n**SA-MP Servers**\n\u25b8 Reliable SA-MP hosting for Roleplay & custom gamemodes",
+          "footer": "\u25b8 Instant Deployment \u2022 Quality Hardware \u2022 24/7 Support",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Minecraft",
+              "description": "\u25b8Starting @ 49 INR / Month",
+              "emoji": null,
+              "response_title": "BUDGET INTEL MINECRAFT SERVERS",
+              "response_body": "**Game:** Minecraft (Budget)  \n**Processor:** Intel\u00ae Xeon\u00ae E5-2630 v3  \n**Memory:** DDR5 RAM  \n**Storage:** NVMe SSD  \n**Location:** Kerala, India  \n**DDoS Protection:** Medium-Level DDoS Protection Included\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR  \u2014 INTELMC01\n- CPU: 100%\n- RAM: 2 GB\n- Storage: 15 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b949/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELMC02\n- CPU: 200%\n- RAM: 4 GB\n- Storage: 30 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b999/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELMC03\n- CPU: 300%\n- RAM: 8 GB\n- Storage: 50 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9349/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELMC04\n- CPU: 300%\n- RAM: 12 GB\n- Storage: 70 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9459/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELMC05\n- CPU: 400%\n- RAM: 16 GB\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9589/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELMC06\n- CPU: 500%\n- RAM: 24 GB\n- Storage: 120 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9749/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 Intel\u00ae Xeon\u00ae E5-2630 v3 Processor  \n\u25c8 NVMe SSD Storage  \n\u25c8 Medium-Level DDoS Protection Included  \n\u25c8 Mumbai, India Datacenter  \n\u25c8 Optimized for Minecraft Hosting  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support  \n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            },
+            {
+              "key": "2",
+              "label": "FiveM",
+              "description": "\u25b8Starting @ 79 INR / Month",
+              "emoji": null,
+              "response_title": "BUDGET INTEL FIVEM SERVERS",
+              "response_body": "**Game:** FiveM (GTA V Roleplay)  \n**Processor:** Intel\u00ae Xeon\u00ae E5-2630 v3  \n**Memory:** DDR4 RAM  \n**Storage:** NVMe SSD  \n**Location:** Kerala, India  \n**DDoS Protection:** Medium-Level DDoS Protection Included\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTEL5M01\n- CPU: 150%\n- RAM: 2 GB\n- Storage: 15 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b979/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR  \u2014 INTEL5M02\n- CPU: 200%\n- RAM: 4 GB\n- Storage: 30 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9120/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTEL5M03\n- CPU: 300%\n- RAM: 8 GB\n- Storage: 50 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9249/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTEL5M04\n- CPU: 400%\n- RAM: 12 GB\n- Storage: 70 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9339/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTEL5M05\n- CPU: 500%\n- RAM: 16 GB\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9459/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTEL5M06\n- CPU: 600%\n- RAM: 24 GB\n- Storage: 120 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9569/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 Intel\u00ae Xeon\u00ae E5-2630 v3 Processor  \n\u25c8 High-Speed NVMe SSD Storage  \n\u25c8 Medium-Level DDoS Protection Included  \n\u25c8 Kerala, India Location  \n\u25c8 Optimized for FiveM Hosting  \n\u25c8 Instant Server Deployment  \n\u25c8 Database Support  \n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            },
+            {
+              "key": "3",
+              "label": "SA-MP",
+              "description": "\u25b8Starting @ 49 INR / Month",
+              "emoji": null,
+              "response_title": "BUDGET INTEL SA-MP SERVERS",
+              "response_body": "**Game:** San Andreas Multiplayer (SA-MP)  \n**Processor:** Intel\u00ae Xeon\u00ae E5-2630 v3  \n**Memory:** DDR4 RAM  \n**Storage:** NVMe SSD  \n**Location:** Kerala, India  \n**DDoS Protection:** Medium-Level DDoS Protection Included\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP01\n- CPU: 50%\n- RAM: 1 GB\n- Storage: 10 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b949/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP02\n- CPU: 150%\n- RAM: 2 GB\n- Storage: 15 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b979/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP03\n- CPU: 250%\n- RAM: 4 GB\n- Storage: 25 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9129/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP04\n- CPU: 300%\n- RAM: 6 GB\n- Storage: 40 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9199/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP05\n- CPU: 350%\n- RAM: 8 GB\n- Storage: 60 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9279/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP06\n- CPU: 400%\n- RAM: 12 GB\n- Storage: 80 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9389/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 INTELSP07\n- CPU: 500%\n- RAM: 16 GB\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Medium-Level\n- Price: \u20b9499/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 Intel\u00ae Xeon\u00ae E5-2630 v3 Processor  \n\u25c8 High-Speed NVMe SSD Storage  \n\u25c8 Medium-Level DDoS Protection Included  \n\u25c8 Kerala, India Location  \n\u25c8 Optimized for SA-MP Hosting  \n\u25c8 MySQL Database Support  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            }
+          ],
+          "option_counter": 3,
+          "published": [
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1537953248470900808
+            },
+            {
+              "channel_id": 1499764370354208989,
+              "message_id": 1537955982800457749
+            }
+          ]
+        },
+        "app": {
+          "title": "APPLICATION SERVERS",
+          "description": "**AMD EPYC\u2122 7443P @ 4.0GHz**\n\u25b8 Premium Datacenter\n\u25b8 Affordable Pricing \u2022 Starting at Just \u20b949/Month\n\u25b8 Mumbai, India \u2022 Optimized for Low-Latency Connectivity\n\n### AVAILABLE SERVICES\n\n**Discord Bot Host**\n\u25b8 Reliable hosting for Discord bots and automation\n\n**Website Host**\n\u25b8 Fast and reliable hosting for websites and web applications\n\n**\u25b8 Instant Deployment \u2022 Quality Hardware \u2022 24/7 Support**",
+          "footer": "SERVICES POWERED BY AMD EYPC",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Discord Bot Host",
+              "description": "Starting at Just \u20b949/Month",
+              "emoji": null,
+              "response_title": "DISCORD BOT HOSTING SERVERS",
+              "response_body": "\u258c Service : Discord Bot Hosting\n\u258c Powered by: AMD EPYC\u2122 7443P @ 4.0GHz\n\u258c Memory: DDR4 ECC\n\u258c Storage: Enterprise SSD\n\u258c Datacenter: Mumbai, India\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT LITE\n\u258c CPU: 50% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 512 MB DDR4 ECC\n\u258c Storage: 5 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b949/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT STARTER\n\u258c CPU: 100% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 1 GB DDR4 ECC\n\u258c Storage: 10 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b979/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT BASIC\n\u258c CPU: 150% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 2 GB DDR4 ECC\n\u258c Storage: 15 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9129/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT PRO\n\u258c CPU: 200% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 4 GB DDR4 ECC\n\u258c Storage: 25 GB SSD\n\u258c Backups: 2\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9199/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT ADVANCED\n\u258c CPU: 300% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 6 GB DDR4 ECC\n\u258c Storage: 40 GB SSD\n\u258c Backups: 2\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR BOT PREMIUM\n\u258c CPU: 400% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 8 GB DDR4 ECC\n\u258c Storage: 60 GB SSD\n\u258c Backups: 3\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9449/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 AMD EPYC\u2122 7443P High-Performance Processor\n\u25c8 Enterprise DDR4 ECC Memory\n\u25c8 Enterprise SSD Storage\n\u25c8 Mumbai, India Datacenter\n\u25c8 Discord Bot Hosting\n\u25c8 Node.js & Python Support\n\u25c8 Instant Server Deployment\n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\u279c **Create ticket for purchase** \u2060<#1264973961670824100>"
+            },
+            {
+              "key": "2",
+              "label": "Website Host",
+              "description": "Starting at Just \u20b949/Month",
+              "emoji": null,
+              "response_title": "WEBSITE HOSTING SERVERS",
+              "response_body": "\u258c Service : Website Hosting\n\u258c Powered by: AMD EPYC\u2122 7443P @ 4.0GHz\n\u258c Memory: DDR4 ECC\n\u258c Storage: Enterprise SSD\n\u258c Datacenter: Mumbai, India\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB LITE\n\u258c CPU: 50% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 512 MB DDR4 ECC\n\u258c Storage: 5 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b949/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB STARTER\n\u258c CPU: 100% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 1 GB DDR4 ECC\n\u258c Storage: 10 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b979/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB BASIC\n\u258c CPU: 150% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 2 GB DDR4 ECC\n\u258c Storage: 20 GB SSD\n\u258c Backups: 1\n\u258c Databases: 1\n\u258c Additional Ports: 1\n\u258c Price: \u20b9129/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB PRO\n\u258c CPU: 200% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 4 GB DDR4 ECC\n\u258c Storage: 35 GB SSD\n\u258c Backups: 2\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9199/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB ADVANCED\n\u258c CPU: 300% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 6 GB DDR4 ECC\n\u258c Storage: 50 GB SSD\n\u258c Backups: 2\n\u258c Databases: 2\n\u258c Additional Ports: 1\n\u258c Price: \u20b9299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n## \u25c6 HTR WEB PREMIUM\n\u258c CPU: 400% \u2022 AMD EPYC\u2122 7443P\n\u258c Memory: 8 GB DDR4 ECC\n\u258c Storage: 75 GB SSD\n\u258c Backups: 3\n\u258c Databases: 3\n\u258c Additional Ports: 1\n\u258c Price: \u20b9449/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 AMD EPYC\u2122 7443P High-Performance Processor\n\u25c8 Enterprise DDR4 ECC Memory\n\u25c8 Enterprise SSD Storage\n\u25c8 Mumbai, India Datacenter\n\u25c8 Website Hosting\n\u25c8 PHP & MySQL Support\n\u25c8 Instant Server Deployment\n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\u279c **Create ticket for purchase** \u2060<#1264973961670824100>"
+            }
+          ],
+          "option_counter": 2,
+          "published": [
+            {
+              "channel_id": 1537960756300218368,
+              "message_id": 1537960890261831710
+            }
+          ]
+        },
+        "pvps": {
+          "title": "PREMIUM VPS INFRASTRUCTURE",
+          "description": "### AMD Ryzen\u2122 9 9950X @ 5.7GHz\n\u25b8 Premium Datacenter \u2022 Mumbai, India\n\u25b8 DDR5 ECC On-Die 5200MHz Memory\n\u25b8 Enterprise NVMe SSD Storage\n\u25b8 Premium Pricing \u2022 Starting at Just **\u20b9799/Month**\n\n### AMD Ryzen\u2122 9 5900X @ 4.8GHz\n\u25b8 OVHcloud DC \u2022 Mumbai, India\n\u25b8 DDR5 ECC Memory\n\u25b8 Enterprise NVMe SSD Storage\n\u25b8 Premium Pricing \u2022 Starting at Just **\u20b9799/Month**\n\n**\u25b8 High Performance \u2022 Dedicated Resources \u2022 Premium Hardware**",
+          "footer": "WHOLESALEING & RETAILING ONLY",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "AMD Ryzen\u2122 9 5900X @ 4.8 GHz",
+              "description": "Starting at Just \u20b9799/Month",
+              "emoji": null,
+              "response_title": "PREMIUM VIRTUAL PRIVATE SERVERS",
+              "response_body": "\u258c Powered by: **AMD Ryzen\u2122 9 5900X @ 4.8GHz**\n\u258c Datacenter: **OVHcloud**\n\u258c Location: Mumbai, India (IN)\n\u258c Memory: DDR5 ECC\n\u258c Storage: Enterprise NVMe SSD\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN SMALL\n\u258c CPU: 1 vCore \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 4 GB DDR5 ECC\n\u258c Storage: 50 GB NVMe SSD\n\u258c Bandwidth: 500 GB @ 1 Gbps\n\u258c Price: \u20b9799/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN M\n\u258c CPU: 2 vCores \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 8 GB DDR5 ECC\n\u258c Storage: 80 GB NVMe SSD\n\u258c Bandwidth: 1 TB @ 1 Gbps\n\u258c Price: \u20b91,300/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN L\n\u258c CPU: 4 vCores \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 16 GB DDR5 ECC\n\u258c Storage: 150 GB NVMe SSD\n\u258c Bandwidth: 4 TB @ 1 Gbps\n\u258c Price: \u20b92,099/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN XL\n\u258c CPU: 5 vCores \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 24 GB DDR5 ECC\n\u258c Storage: 180 GB NVMe SSD\n\u258c Bandwidth: 5 TB @ 1 Gbps\n\u258c Price: \u20b92,799/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN XXL\n\u258c CPU: 6 vCores \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 32 GB DDR5 ECC\n\u258c Storage: 200 GB NVMe SSD\n\u258c Bandwidth: 6 TB @ 1 Gbps\n\u258c Price: \u20b93,999/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN EXTREME\n\u258c CPU: 8 vCores \u2022 AMD Ryzen\u2122 9 5900X\n\u258c Memory: 48 GB DDR5 ECC\n\u258c Storage: 250 GB NVMe SSD\n\u258c Bandwidth: 20 TB @ 1 Gbps\n\u258c Price: \u20b95,199/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 All plans includes 1x Dedicated IPV4\n\u25c8 AMD Ryzen\u2122 9 5900X High-Performance CPU\n\u25c8 Premium OVHcloud Infrastructure\n\u25c8 OVHcloud Mumbai, India Datacenter\n\u25c8 DDR5 ECC Memory\n\u25c8 Enterprise NVMe SSD Storage\n\u25c8 Low-Latency Network Routing\n\u25c8 1 Gbps Network Connectivity\n\u25c8 24/7 Technical Support\n\n\u279c Need Custom Specifications? Contact Us for a Tailored VPS Solution.\n\n\u258c **Contact Us:** +91 90489 94076\n\u258c **Mail Us:** [hectorhostingofficial@gmail.com](mailto:hectorhostingofficial@gmail.com)\n\u258c **Create a Ticket:** <#1264973961670824100>"
+            },
+            {
+              "key": "2",
+              "label": "AMD Ryzen\u2122 9 9950X @ 5.7 GHz",
+              "description": "Starting at Just \u20b9799/Month",
+              "emoji": null,
+              "response_title": "PREMIUM VIRTUAL PRIVATE SERVERS",
+              "response_body": "\u258c Powered by: **AMD Ryzen\u2122 9 9950X @ 5.7GHz**\n\u258c Memory: DDR5 ECC On-Die 5200MHz\n\u258c Datacenter: Premium Infrastructure\n\u258c Location: Mumbai, India (IN)\n\u258c Network: **Cloudflare Transit Protection**\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN SMALL\n\u258c CPU: 2 vCPUs \u2022 AMD Ryzen\u2122 9 9950X @ 5.7GHz\n\u258c Memory: 4 GB DDR5 ECC On-Die 5200MHz\n\u258c Storage: 40 GB NVMe SSD\n\u258c Bandwidth: 4 TB\n\u258c Price: \u20b9799/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN M\n\u258c CPU: 4 vCPUs \u2022 AMD Ryzen\u2122 9 9950X @ 5.7GHz\n\u258c Memory: 8 GB DDR5 ECC On-Die 5200MHz\n\u258c Storage: 50 GB NVMe SSD\n\u258c Bandwidth: 4 TB\n\u258c Price: \u20b91,299/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN L\n\u258c CPU: 6 vCPUs \u2022 AMD Ryzen\u2122 9 9950X @ 5.7GHz\n\u258c Memory: 16 GB DDR5 ECC On-Die 5200MHz\n\u258c Storage: 80 GB NVMe SSD\n\u258c Bandwidth: 4 TB\n\u258c Price: \u20b92,399/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### \u25c6 HTR RYZEN XL\n\u258c CPU: 8 vCPUs \u2022 AMD Ryzen\u2122 9 9950X @ 5.7GHz\n\u258c Memory: 24 GB DDR5 ECC On-Die 5200MHz\n\u258c Storage: 100 GB NVMe SSD\n\u258c Bandwidth: 4 TB\n\u258c Price: \u20b92,999/month\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n### FEATURES \u2935\n\u25c8 All plans includes 1x Dedicated IPV4\n\u25c8 AMD Ryzen\u2122 9 9950X High-Performance CPU\n\u25c8 Premium Datacenter Infrastructure\n\u25c8 Mumbai, India Datacenter\n\u25c8 Cloudflare Transit Protection\n\u25c8 DDR5 ECC On-Die 5200MHz Memory\n\u25c8 Enterprise NVMe SSD Storage\n\u25c8 Low-Latency Network Routing\n\u25c8 24/7 Technical Support\n\n\u279c Contact Us for Custom Specifications.\n\u258c Contact Us: +91 90489 94076\n\u258c Mail Us: hectorhostingofficial@gmail.com\n\u258c Create a Ticket: <#1264973961670824100>"
+            }
+          ],
+          "option_counter": 2,
+          "published": [
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1537990798476443750
+            },
+            {
+              "channel_id": 1537962332745891941,
+              "message_id": 1537994378088419378
+            }
+          ]
+        },
+        "std": {
+          "title": "STANDARD EPYC GAME SERVERS",
+          "description": "hi",
+          "footer": "POWERED BY AMD EPYC 71C3",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Minecraft",
+              "description": "Starts From 99rs /month",
+              "emoji": null,
+              "response_title": "Minecraft",
+              "response_body": "## HIGH PERFORMANCE MINECRAFT SERVERS\n\n\u258c **Game server:** Minecraft  \n\u258c **Powered by:** AMD EPYC\u2122 71C3 @ 3.2 GHz  \n\u258c **Memory:** DDR5 High-Speed Memory  \n\u258c **Storage:** Enterprise NVMe SSD  \n\u258c **Location:** Mumbai, India  \n\u258c **DDoS Protection:** Advanced DDoS Protection  \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR CORE\n\n\u258c **CPU:** 100% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 2 GB DDR5  \n\u258c **Storage:** 15 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b999/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR CORE+\n\n\u258c **CPU:** 100% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 4 GB DDR5  \n\u258c **Storage:** 20 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b9199/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR VECTOR\n\n\u258c **CPU:** 200% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 8 GB DDR5  \n\u258c **Storage:** 50 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b9499/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR FORGE\n\n\u258c **CPU:** 300% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 12 GB DDR5  \n\u258c **Storage:** 70 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b9649/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR VANGUARD\n\n\u258c **CPU:** 400% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 16 GB DDR5  \n\u258c **Storage:** 100 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b9999/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR DOMINION\n\n\u258c **CPU:** 500% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 24 GB DDR5  \n\u258c **Storage:** 120 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b91,399/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n## \u25c6 HTR OVERLORD\n\n\u258c **CPU:** 600% \u2022 AMD EPYC\u2122 71C3  \n\u258c **Memory:** 32 GB DDR5  \n\u258c **Storage:** 150 GB NVMe SSD  \n\u258c **Backups:** 2  \n\u258c **Databases:** 1  \n\u258c **Additional Ports:** 1  \n\u258c **Price:** \u20b91,799/month\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n### FEATURES \u2935\n\n\u25c8 AMD EPYC\u2122 71C3 High-Performance Processor  \n\u25c8 High-Speed DDR5 Memory  \n\u25c8 Enterprise NVMe SSD Storage  \n\u25c8 Mumbai, India Datacenter  \n\u25c8 Advanced DDoS Protection  \n\u25c8 Minecraft-Optimized Infrastructure  \n\u25c8 Data Migration Available  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support  \n\n\u279c **Need a custom configuration? Contact us for a tailored quote.**  \n\u279c **Create a Ticket to Purchase**"
+            }
+          ],
+          "option_counter": 1,
+          "published": [
+            {
+              "channel_id": 1532281482922561676,
+              "message_id": 1553250648156545105
+            }
+          ]
+        },
+        "epycgs": {
+          "title": "STANDARD EPYC GAME SERVERS",
+          "description": "**\u25c8 AMD EPYC\u2122 71C3 @ 3.7GHz**\n\u25b8 Premium Datacenter  \n\u25b8 Advanced DDoS Filtering  \n\u25b8 Standard Pricing \u2014 Starting at \u20b979/month  \n\u25b8 Delhi, India \u2022 Optimized for Low-Latency Connectivity\n\n### AVAILABLE SERVICES\n\n**Minecraft Servers**  \n\u25b8 Reliable Minecraft hosting for survival, modded, and multiplayer servers\n\n**FiveM Servers**  \n\u25b8 Optimized FiveM hosting for roleplay and custom servers\n\n**SA-MP Servers**  \n\u25b8 Reliable SA-MP hosting for roleplay and custom gamemodes",
+          "footer": "\u25b8 Instant Deployment \u2022 Quality Hardware \u2022 24/7 Support",
+          "placeholder": "Select an option...",
+          "options": [
+            {
+              "key": "1",
+              "label": "Minecraft",
+              "description": "",
+              "emoji": null,
+              "response_title": "STANDARD EPYC MINECRAFT SERVERS",
+              "response_body": "**Game:** Minecraft  \n**Processor:** AMD EPYC\u2122 71C3 @ 3.2 GHz  \n**Memory:** DDR4 RAM  \n**Storage:** Enterprise NVMe SSD  \n**Location:** Mumbai, India  \n**DDoS Protection:** Advanced DDoS Protection\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC01\n- CPU: 100%\n- RAM: 2 GB DDR4\n- Storage: 15 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b999/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC02\n- CPU: 200%\n- RAM: 4 GB DDR4\n- Storage: 20 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9199/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC03\n- CPU: 300%\n- RAM: 8 GB DDR4\n- Storage: 50 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9499/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC04\n- CPU: 300%\n- RAM: 12 GB DDR4\n- Storage: 70 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9699/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC05\n- CPU: 400%\n- RAM: 16 GB DDR4\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9999/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC06\n- CPU: 500%\n- RAM: 24 GB DDR4\n- Storage: 120 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b91,399/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-MC07\n- CPU: 600%\n- RAM: 32 GB DDR4\n- Storage: 150 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b91,799/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 AMD EPYC\u2122 71C3 High-Performance Processor  \n\u25c8 Each Plans will have 2 Database,2 Backups.\n\u25c8 Enterprise NVMe SSD Storage  \n\u25c8 Mumbai, India Datacenter  \n\u25c8 Advanced DDoS Protection  \n\u25c8 Minecraft-Optimized Infrastructure  \n\u25c8 Data Migration Available  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            },
+            {
+              "key": "2",
+              "label": "FiveM",
+              "description": "",
+              "emoji": null,
+              "response_title": "STANDARD EPYC FIVEM SERVERS",
+              "response_body": "**Game:** FiveM (GTA V Roleplay)  \n**Processor:** AMD EPYC\u2122 71C3 @ 3.2 GHz  \n**Memory:** DDR4 RAM\n**Storage:** Enterprise NVMe SSD  \n**Location:** Mumbai, India  \n**DDoS Protection:** Advanced DDoS Protection\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M01\n- CPU: 100%\n- RAM: 2 GB DDR4\n- Storage: 20 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b999/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M02\n- CPU: 200%\n- RAM: 4 GB DDR4\n- Storage: 30 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9179/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M03\n- CPU: 300%\n- RAM: 6 GB DDR4\n- Storage: 40 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9279/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M04\n- CPU: 400%\n- RAM: 8 GB DDR4\n- Storage: 60 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9449/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M05\n- CPU: 500%\n- RAM: 12 GB DDR4\n- Storage: 80 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9649/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M06\n- CPU: 600%\n- RAM: 16 GB DDR4\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9899/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR FIVEM \u2014 EC-5M07\n- CPU: 800%\n- RAM: 24 GB DDR4\n- Storage: 150 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b91,399/month \n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 AMD EPYC\u2122 71C3 High-Performance Processor  \n\u25c8 Enterprise NVMe SSD Storage  \n\u25c8 Delhi, India Datacenter  \n\u25c8 Each Plans will have 2 Database,2 Backups\n\u25c8 Advanced DDoS Protection\n\u25c8 Optimized for FiveM Hosting  \n\u25c8 Database Support  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            },
+            {
+              "key": "3",
+              "label": "SA-MP",
+              "description": "",
+              "emoji": null,
+              "response_title": "STANDARD EPYC SA-MP SERVERS",
+              "response_body": "**Game:** San Andreas Multiplayer (SA-MP / open.mp)  \n**Processor:** AMD EPYC\u2122 71C3 @ 3.2 GHz  \n**Memory:** DDR4 RAM\n**Storage:** Enterprise NVMe SSD  \n**Location:** Mumbai, India  \n**DDoS Protection:** Advanced DDoS Protection Included\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM02\n- CPU: 100%\n- RAM: 1 GB DDR4\n- Storage: 10 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b979/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM03\n- CPU: 200%\n- RAM: 2 GB DDR4\n- Storage: 15 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9119/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM04\n- CPU: 300%\n- RAM: 4 GB DDR4\n- Storage: 25 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9179/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM05\n- CPU: 400%\n- RAM: 6 GB DDR4\n- Storage: 40 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9299/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM06\n- CPU: 500%\n- RAM: 8 GB DDR4\n- Storage: 60 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9389/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM07\n- CPU: 600%\n- RAM: 12 GB DDR4\n- Storage: 80 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9579/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM08\n- CPU: 700%\n- RAM: 16 GB DDR4\n- Storage: 100 GB NVMe SSD\n- DDoS Protection: Advanced\n- Price: \u20b9849/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n## \u25c6 HTR \u2014 EC-SM09\n- CPU: 700%\n- RAM: 24 GB DDR4\n- Storage: 100 GB NVMe SSD\n- Processor: AMD EPYC\u2122 71C3 @ 3.2 GHz\n- Location: Mumbai, India\n- DDoS Protection: Advanced DDoS Protection\n- Price: \u20b91199/month\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n### FEATURES\n\u25c8 AMD EPYC\u2122 71C3 High-Performance Processor  \n\u25c8 Enterprise NVMe SSD Storage  \n\u25c8 Delhi, India Datacenter  \n\u25c8 Each Plans will have 2 Database,2 Backups\n\u25c8 Advanced DDoS Protection Included  \n\u25c8 Optimized for SA-MP and open.mp Hosting  \n\u25c8 Pawn Script Support  \n\u25c8 MySQL Database Compatibility  \n\u25c8 Instant Server Deployment  \n\u25c8 24/7 Technical Support\n\n\u279c Need a custom configuration? Contact us for a tailored quote.\n\n\u279c Create a Ticket to Purchase <#1264973961670824100>"
+            }
+          ],
+          "option_counter": 3,
+          "published": [
+            {
+              "channel_id": 1553242923372650496,
+              "message_id": 1560901432851570720
+            }
+          ]
+        }
+      },
+      "giveaways": {},
+      "welcome_channel": null,
+      "welcome_ping": true,
+      "welcome_title": "\ud83d\ude80 GET STARTED",
+      "welcome_description": "Welcome {mention} to **{server}**! We're glad to have you here \u2014 check out the info below to get started.",
+      "welcome_author_name": null,
+      "welcome_author_icon": null,
+      "welcome_image": null,
+      "welcome_thumbnail": null,
+      "welcome_footer_text": null,
+      "welcome_footer_icon": null,
+      "welcome_links": []
+    }
+  }
+}
