@@ -8,11 +8,12 @@ never corrupt the file or race each other.
 """
 from __future__ import annotations
 
+import copy
 import json
 import asyncio
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 log = logging.getLogger("bot.storage")
 
@@ -67,6 +68,11 @@ def _default_guild() -> dict[str, Any]:
         "welcome_footer_text": None,
         "welcome_footer_icon": None,
         "welcome_links": [],   # list[[label, url]], max 5 — website/ticket/support/etc.
+        "embeds": {},              # name -> configurable multi-level embed menu
+        "embed_counter": 0,
+        "embed_button_counter": 0,
+        "embed_option_counter": 0,
+        "embed_plan_counter": 0,
     }
 
 
@@ -172,6 +178,34 @@ async def update_guild(guild_id: int, **fields: Any) -> dict[str, Any]:
         data["guilds"][gid] = current
         await _save()
         return current
+
+
+async def read_guild_state(guild_id: int) -> dict[str, Any]:
+    """Return a private copy of one guild's config without writing to disk."""
+    async with _lock:
+        data = await _load()
+        gid = str(guild_id)
+        merged = _default_guild()
+        merged.update(data["guilds"].get(gid, {}))
+        return copy.deepcopy(merged)
+
+
+async def mutate_guild_state(guild_id: int, mutator: Callable[[dict[str, Any]], Any]) -> Any:
+    """Atomically read, change and save one guild's config.
+
+    The mutator gets a private copy. If it raises, nothing is saved and the
+    cached guild data stays untouched. The return value is deep-copied so
+    callers cannot mutate the live cache later.
+    """
+    async with _lock:
+        data = await _load()
+        gid = str(guild_id)
+        current = _default_guild()
+        current.update(data["guilds"].get(gid, {}))
+        result = mutator(current)
+        data["guilds"][gid] = current
+        await _save()
+        return copy.deepcopy(result)
 
 
 async def add_ticket(guild_id: int, channel_id: int, ticket: dict[str, Any]) -> None:

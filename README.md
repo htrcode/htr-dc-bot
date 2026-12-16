@@ -1,20 +1,32 @@
 # Hosting Support Bot
 
-A Python Discord bot built on **discord.py 2.6+**, using slash commands
-and the new **Components V2** UI system throughout (no legacy embeds).
-Built for a game/web hosting server: moderation tools, a full
+A Python Discord bot built on **discord.py 2.6+**, using slash commands and
+**Components V2** for bot replies, plus standard Discord embeds for the
+configurable multi-level `/embed` menu builder. Built for a game/web hosting
+server: moderation tools, a full
 multi-section ticket system, reviews, configurable dropdown panels,
 announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 
-## Interactive embed bot (Node.js)
-
-The `embed-bot/` folder is a separate **Discord.js v14** bot for
-administrator-built multi-level embed menus. It uses SQLite and reads this
-Python bot's ticket records to find a user's open ticket. The Python bot is
-unchanged. See [embed-bot/README.md](embed-bot/README.md) for setup and
-commands.
-
 ## Features
+
+**Interactive embed menus** (`cogs/embed.py`)
+- `/embed` command group for administrator-built multi-level menus:
+  public main embed → private Level 2 buttons → private Level 3 plans →
+  private plan details with RAM, CPU, storage, DDoS, location, features,
+  price and description
+- `/embed create`, `edit`, `delete`, `list`, `preview`, `publish`, `help`
+- `/embed button add|edit|remove` — main buttons and their Level 2 embeds
+- `/embed option add|edit|remove` — option buttons and their Level 3 embeds
+- `/embed plan add|edit|remove` — plan buttons and their detail fields
+- `/embed ticket set|clear` — optional fallback ticket channel per embed
+- Picking a plan sends its details to the user's newest open ticket channel
+  (from the existing ticket system), or to the configured fallback channel.
+  If neither exists, the user sees a clear "no ticket channel" message.
+- Every Level 2–4 reply is private to the clicking user. Buttons use
+  persistent custom IDs and read fresh configuration from storage, so they
+  survive restarts and work for many users at the same time.
+- Configuration is saved in `data/store.json`; up to 25 main buttons and
+  24 options/plans per level (the Back button uses one of Discord's 25 slots).
 
 **Branding** (`cogs/utility.py`)
 - `/branding-tagline [text]` — sets a short line (e.g. `HectorHosting •
@@ -294,6 +306,11 @@ cogs/moderation.py      kick/ban/timeout/warn/purge/lock/etc.
 cogs/tickets.py         ticket panel, modal, claim/close, transcripts
 cogs/reviews.py          review submission cards + stats
 cogs/panels.py           configurable select-menu panels
+cogs/embed.py            configurable multi-level embed and button menus
+utils/embed_config.py    embed validation, limits and persistent custom IDs
+utils/embed_service.py   embed/button/option/plan CRUD in data/store.json
+utils/embed_builders.py  menu embeds and button views
+utils/embed_publisher.py public embed publishing and live syncing
 cogs/utility.py         ping/serverinfo/userinfo
 data/store.json         auto-created at runtime, don't edit by hand while the bot is running
 ```
