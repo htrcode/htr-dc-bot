@@ -6,6 +6,14 @@ Built for a game/web hosting server: moderation tools, a full
 multi-section ticket system, reviews, configurable dropdown panels,
 announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 
+## Interactive embed bot (Node.js)
+
+The `embed-bot/` folder is a separate **Discord.js v14** bot for
+administrator-built multi-level embed menus. It uses SQLite and reads this
+Python bot's ticket records to find a user's open ticket. The Python bot is
+unchanged. See [embed-bot/README.md](embed-bot/README.md) for setup and
+commands.
+
 ## Features
 
 **Branding** (`cogs/utility.py`)
