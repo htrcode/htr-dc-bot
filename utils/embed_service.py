@@ -522,7 +522,9 @@ async def delete_option(
 def _validated_plan(next_data: dict, embed_footer: str | None) -> dict:
     value = {
         "name": normalize_line(next_data.get("name"), field="Plan name (button label)", max_len=LIMITS["PLAN_NAME"]),
-        "price": normalize_line(next_data.get("price"), field="Monthly price", max_len=LIMITS["PLAN_PRICE"]),
+        "price": normalize_optional_line(
+            next_data.get("price"), field="Monthly price", max_len=LIMITS["PLAN_PRICE"]
+        ),
         "ram": normalize_optional_line(next_data.get("ram"), field="RAM", max_len=LIMITS["PLAN_RAM"]),
         "cpu": normalize_optional_line(next_data.get("cpu"), field="CPU", max_len=LIMITS["PLAN_CPU"]),
         "storage": normalize_optional_line(
@@ -542,6 +544,7 @@ def _validated_plan(next_data: dict, embed_footer: str | None) -> dict:
         ),
         "emoji": normalize_emoji_or_null(next_data.get("emoji"), field="Plan button emoji"),
         "style": parse_button_style(next_data.get("style"), field="Plan button style"),
+        "color": parse_color_or_null(next_data.get("color"), field="Plan details color"),
     }
 
     formatted_features = format_features(value["features"])
@@ -611,6 +614,7 @@ async def add_plan(
             "description": data.get("description"),
             "emoji": data.get("emoji"),
             "style": data.get("style") if data.get("style") is not None else DEFAULTS["PLAN_STYLE"],
+            "color": data.get("color"),
         }
         value = _validated_plan(merged, embed.get("footer"))
         g["embed_plan_counter"] = int(g.get("embed_plan_counter", 0)) + 1
@@ -636,7 +640,7 @@ async def update_plan(
 ) -> dict:
     allowed = [
         "name", "price", "ram", "cpu", "storage", "ddos", "location",
-        "features", "description", "emoji", "style",
+        "features", "description", "emoji", "style", "color",
     ]
 
     def mutate(g: dict) -> dict:

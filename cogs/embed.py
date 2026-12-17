@@ -9,6 +9,7 @@ from discord.ext import commands
 from cogs.moderation import _friendly_error
 from utils import embed_builders, embed_publisher, embed_service, storage, ui
 from utils.embed_config import (
+    COLOR_NAMES,
     LIMITS,
     MENU_UNAVAILABLE,
     PREVIEW_NOTICE,
@@ -27,17 +28,22 @@ HELP_TEXT = "\n".join([
     "1. `/embed create name title description color` — make the public main embed.",
     "2. `/embed button add embed label level2_title level2_description` — add a main button and its private Level 2 embed.",
     "3. `/embed option add embed button label title description` — add a button inside Level 2 and its private Level 3 embed.",
-    "4. `/embed plan add embed button option name price` — add a plan button inside Level 3, then edit it to add RAM, CPU, storage, DDoS, location, features and description.",
+    "4. `/embed machine add embed button option name` — add a machine button inside Level 3. Repeat for each machine; every button opens its own private details. `/embed plan add` adds the same button and adds an optional price.",
     "5. `/embed preview embed` — click through the whole flow privately. Nothing is sent to ticket channels in preview.",
     "6. `/embed publish embed channel` — post the public main embed.",
     "",
     "**Manage:** `/embed edit`, `/embed button edit|remove`, `/embed option edit|remove`, "
-    "`/embed plan edit|remove`, `/embed ticket set|clear`, `/embed delete`, `/embed list`.",
+    "`/embed machine edit|remove`, `/embed plan edit|remove`, `/embed ticket set|clear`, "
+    "`/embed delete`, `/embed list`.",
+    "",
+    "**Colors:** color fields autocomplete with premium names such as midnight, sapphire, emerald, "
+    "gold, crimson, violet, rose and platinum. Any 6-digit hex code also works. Buttons use Discord's "
+    "four allowed colors: Blurple (Primary), Gray (Secondary), Green (Success) and Red (Danger).",
     "",
     "**Input tips:** use `\\n` for a new line. In edit commands, use `none` to clear an optional field.",
     f"**Limits:** {LIMITS['MAX_MAIN_BUTTONS']} main buttons; {LIMITS['MAX_OPTIONS_PER_BUTTON']} options per "
-    f"button and {LIMITS['MAX_PLANS_PER_OPTION']} plans per option (the Back button uses one of Discord's "
-    "25 button slots).",
+    f"button and {LIMITS['MAX_PLANS_PER_OPTION']} machine/plan buttons per option (the Back button uses "
+    "one of Discord's 25 button slots).",
 ])
 
 
@@ -125,7 +131,9 @@ def _setup_warnings(embed: dict) -> list[str]:
     if summary["buttons_without_options"] > 0:
         warnings.append(f"{_plural(summary['buttons_without_options'], 'button')} without options")
     if summary["options_without_plans"] > 0:
-        warnings.append(f"{_plural(summary['options_without_plans'], 'option')} without plans")
+        warnings.append(
+            f"{_plural(summary['options_without_plans'], 'option')} without machine/plan buttons"
+        )
     return warnings
 
 
@@ -142,6 +150,19 @@ async def embed_name_autocomplete(interaction: discord.Interaction, current: str
             continue
         label = f"{embed['name']} — {embed.get('title') or ''}"[:100]
         choices.append(app_commands.Choice(name=label, value=embed["name"]))
+        if len(choices) >= 25:
+            break
+    return choices
+
+
+async def color_autocomplete(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+    query = (current or "").strip().lower().replace("#", "")
+    choices: list[app_commands.Choice[str]] = []
+    for name, value in COLOR_NAMES.items():
+        hex_code = f"{value:06X}"
+        if query and query not in name and query not in hex_code.lower():
+            continue
+        choices.append(app_commands.Choice(name=f"{name.title()} — #{hex_code}"[:100], value=name))
         if len(choices) >= 25:
             break
     return choices
@@ -217,7 +238,8 @@ async def plan_autocomplete(interaction: discord.Interaction, current: str) -> l
     for plan in option.get("plans", []):
         if query and query not in plan["name"].lower() and not str(plan["id"]).startswith(query):
             continue
-        label = f"{plan['name']} — {plan['price']} (ID {plan['id']})"[:100]
+        price = f" — {plan['price']}" if plan.get("price") else ""
+        label = f"{plan['name']}{price} (ID {plan['id']})"[:100]
         choices.append(app_commands.Choice(name=label, value=str(plan["id"])))
         if len(choices) >= 25:
             break
@@ -276,7 +298,12 @@ class EmbedMenus(commands.Cog):
     )
     plan_group = app_commands.Group(
         name="plan",
-        description="Add, edit or remove plans and their pricing and specifications.",
+        description="Add, edit or remove machine/plan buttons and their pricing and specifications.",
+        parent=embed_group,
+    )
+    machine_group = app_commands.Group(
+        name="machine",
+        description="Add, edit or remove machine buttons shown inside Level 3.",
         parent=embed_group,
     )
 
@@ -321,6 +348,7 @@ class EmbedMenus(commands.Cog):
         image="Optional large image URL",
         ticket_channel="Fallback ticket channel when a user has no open ticket",
     )
+    @app_commands.autocomplete(color=color_autocomplete)
     @_admin
     async def embed_create(
         self,
@@ -371,7 +399,7 @@ class EmbedMenus(commands.Cog):
         image="New image URL, or none to clear.",
         ticket_channel="Set the fallback ticket channel",
     )
-    @app_commands.autocomplete(embed=embed_name_autocomplete)
+    @app_commands.autocomplete(embed=embed_name_autocomplete, color=color_autocomplete)
     @_admin
     async def embed_edit(
         self,
@@ -627,7 +655,7 @@ class EmbedMenus(commands.Cog):
         level2_footer="Optional Level 2 footer text.",
         back_label="Label for the Back button inside Level 2 (default: Back)",
     )
-    @app_commands.autocomplete(embed=embed_name_autocomplete)
+    @app_commands.autocomplete(embed=embed_name_autocomplete, level2_color=color_autocomplete)
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
     async def button_add(
@@ -681,7 +709,9 @@ class EmbedMenus(commands.Cog):
         level2_footer="New Level 2 footer, or none to clear.",
         back_label="New Back button label",
     )
-    @app_commands.autocomplete(embed=embed_name_autocomplete, button=button_autocomplete)
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete, button=button_autocomplete, level2_color=color_autocomplete
+    )
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
     async def button_edit(
@@ -774,7 +804,9 @@ class EmbedMenus(commands.Cog):
         footer="Optional Level 3 footer text.",
         back_label="Back button label for Level 3 and Level 4 (default: Back)",
     )
-    @app_commands.autocomplete(embed=embed_name_autocomplete, button=button_autocomplete)
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete, button=button_autocomplete, color=color_autocomplete
+    )
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
     async def option_add(
@@ -813,8 +845,9 @@ class EmbedMenus(commands.Cog):
                 "Option added",
                 f"Added option **{option['label']}** (ID {option['id']}) under button "
                 f"**{button_obj['label']}** (ID {button_obj['id']}) in **{current['name']}**. "
-                f"Add plans with `/embed plan add embed:{current['name']} button:{button_obj['id']} "
-                f"option:{option['id']} name:... price:...`. The live menu updates immediately.",
+                f"Add machine buttons to its third embed with `/embed machine add "
+                f"embed:{current['name']} button:{button_obj['id']} option:{option['id']} name:...`. "
+                "The live menu updates immediately.",
             )
 
         await self._run(interaction, action)
@@ -837,6 +870,7 @@ class EmbedMenus(commands.Cog):
         embed=embed_name_autocomplete,
         button=button_autocomplete,
         option=option_autocomplete,
+        color=color_autocomplete,
     )
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
@@ -935,27 +969,29 @@ class EmbedMenus(commands.Cog):
 
     # ------------------------------------------------------------ plan commands
 
-    @plan_group.command(name="add", description="Add a plan button under an option with its own details response.")
+    @plan_group.command(name="add", description="Add a machine/plan button on Level 3 with its own details response.")
     @app_commands.describe(
         embed="Saved embed name (autocomplete)",
         button="Main button (autocomplete)",
         option="Option button under the selected main button (autocomplete)",
-        name="Plan name (shown on the button and as the details title)",
-        price="Monthly price text, e.g. $9.99/mo",
+        name="Plan/machine name (shown on the Level 3 button and as the details title)",
+        price="Optional monthly price text, e.g. $9.99/mo",
         ram="RAM specification",
         cpu="CPU specification",
         storage="Storage specification",
         ddos="DDoS protection specification",
         location="Server location",
         features="Additional features. Use \\n between items.",
-        description="Custom plan description. Use \\n for a new line.",
-        emoji="Optional plan button emoji",
-        style="Plan button style (default: Success)",
+        description="Custom description. Use \\n for a new line.",
+        emoji="Optional button emoji",
+        style="Button color: Blurple, Gray, Green or Red (default: Green)",
+        color="Details embed color: premium name or hex (default: main embed color)",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
         button=button_autocomplete,
         option=option_autocomplete,
+        color=color_autocomplete,
     )
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
@@ -966,7 +1002,7 @@ class EmbedMenus(commands.Cog):
         button: str,
         option: str,
         name: str,
-        price: str,
+        price: str | None = None,
         ram: str | None = None,
         cpu: str | None = None,
         storage: str | None = None,
@@ -976,6 +1012,7 @@ class EmbedMenus(commands.Cog):
         description: str | None = None,
         emoji: str | None = None,
         style: str | None = None,
+        color: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1001,26 +1038,28 @@ class EmbedMenus(commands.Cog):
                     "description": description,
                     "emoji": emoji,
                     "style": style,
+                    "color": color,
                 },
             )
             return ui.success(
-                "Plan added",
-                f"Added plan **{plan['name']}** (ID {plan['id']}) under option **{option_obj['label']}** "
-                f"(ID {option_obj['id']}) in **{current['name']}**. It appears on the Level 3 menu "
-                f"immediately. Edit it with `/embed plan edit embed:{current['name']} "
+                "Plan button added",
+                f"Added **{plan['name']}** (ID {plan['id']}) as a button on the third (Level 3) embed "
+                f"for option **{option_obj['label']}** (ID {option_obj['id']}) in **{current['name']}**. "
+                "It appears immediately. Add more buttons for other machines with the same command, "
+                f"or edit this one with `/embed plan edit embed:{current['name']} "
                 f"button:{button_obj['id']} option:{option_obj['id']} plan:{plan['id']} ...`.",
             )
 
         await self._run(interaction, action)
 
-    @plan_group.command(name="edit", description="Edit a plan. Use none to clear an optional specification.")
+    @plan_group.command(name="edit", description="Edit a machine/plan button. Use none to clear an optional field.")
     @app_commands.describe(
         embed="Saved embed name (autocomplete)",
         button="Main button (autocomplete)",
         option="Option button under the selected main button (autocomplete)",
-        plan="Plan under the selected option (autocomplete)",
-        name="New plan name",
-        price="New monthly price text",
+        plan="Machine/plan under the selected option (autocomplete)",
+        name="New machine/plan name",
+        price="New monthly price text, or none to clear",
         ram="RAM, or none to clear.",
         cpu="CPU, or none to clear.",
         storage="Storage, or none to clear.",
@@ -1029,13 +1068,15 @@ class EmbedMenus(commands.Cog):
         features="Features. Use \\n between items; none clears.",
         description="Custom description, or none to clear.",
         emoji="New emoji, or none to clear.",
-        style="New plan button style",
+        style="New button color: Blurple, Gray, Green or Red",
+        color="New details embed color, or none to use the main color",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
         button=button_autocomplete,
         option=option_autocomplete,
         plan=plan_autocomplete,
+        color=color_autocomplete,
     )
     @app_commands.choices(style=STYLE_CHOICE_LIST)
     @_admin
@@ -1057,6 +1098,7 @@ class EmbedMenus(commands.Cog):
         description: str | None = None,
         emoji: str | None = None,
         style: str | None = None,
+        color: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1085,6 +1127,7 @@ class EmbedMenus(commands.Cog):
                 ("description", description),
                 ("emoji", emoji),
                 ("style", style),
+                ("color", color),
             ):
                 if value is not None:
                     patch[field] = value
@@ -1100,7 +1143,7 @@ class EmbedMenus(commands.Cog):
 
         await self._run(interaction, action)
 
-    @plan_group.command(name="remove", description="Remove a hosting plan from an option.")
+    @plan_group.command(name="remove", description="Remove a machine/plan button from an option.")
     @app_commands.describe(
         embed="Saved embed name (autocomplete)",
         button="Main button (autocomplete)",
@@ -1138,6 +1181,236 @@ class EmbedMenus(commands.Cog):
                 "Plan removed",
                 f"Removed plan **{removed['name']}** (ID {removed['id']}) from option "
                 f"**{option_obj['label']}** in **{current['name']}**. The live menu updates immediately.",
+            )
+
+        await self._run(interaction, action)
+
+    # ------------------------------------------------------------ machine commands
+
+    @machine_group.command(
+        name="add", description="Add a machine button to the third (Level 3) embed."
+    )
+    @app_commands.describe(
+        embed="Saved embed name (autocomplete)",
+        button="Main button (autocomplete)",
+        option="Option button under the selected main button (autocomplete)",
+        name="Machine name (shown on the Level 3 button and as the details title)",
+        price="Optional price text, e.g. $9.99/mo",
+        ram="RAM specification",
+        cpu="CPU specification",
+        storage="Storage specification",
+        ddos="DDoS protection specification",
+        location="Server location",
+        features="Additional machine features. Use \\n between items.",
+        description="Machine description. Use \\n for a new line.",
+        emoji="Optional button emoji",
+        style="Button color: Blurple, Gray, Green or Red (default: Green)",
+        color="Details embed color: premium name or hex (default: main embed color)",
+    )
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete,
+        button=button_autocomplete,
+        option=option_autocomplete,
+        color=color_autocomplete,
+    )
+    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @_admin
+    async def machine_add(
+        self,
+        interaction: discord.Interaction,
+        embed: str,
+        button: str,
+        option: str,
+        name: str,
+        price: str | None = None,
+        ram: str | None = None,
+        cpu: str | None = None,
+        storage: str | None = None,
+        ddos: str | None = None,
+        location: str | None = None,
+        features: str | None = None,
+        description: str | None = None,
+        emoji: str | None = None,
+        style: str | None = None,
+        color: str | None = None,
+    ) -> None:
+        guild = interaction.guild
+        assert guild is not None
+
+        async def action():
+            current = await embed_service.require_embed_by_name(guild.id, embed)
+            button_obj = _pick(current.get("buttons"), button)
+            if button_obj is None:
+                raise _button_missing(button)
+            option_obj = _pick(button_obj.get("options"), option)
+            if option_obj is None:
+                raise _option_missing(option)
+            machine = await embed_service.add_plan(
+                guild.id, current["id"], button_obj["id"], option_obj["id"], {
+                    "name": name,
+                    "price": price,
+                    "ram": ram,
+                    "cpu": cpu,
+                    "storage": storage,
+                    "ddos": ddos,
+                    "location": location,
+                    "features": features,
+                    "description": description,
+                    "emoji": emoji,
+                    "style": style,
+                    "color": color,
+                },
+            )
+            return ui.success(
+                "Machine button added",
+                f"Added **{machine['name']}** (ID {machine['id']}) as a button on the third "
+                f"(Level 3) embed for option **{option_obj['label']}** (ID {option_obj['id']}) "
+                f"in **{current['name']}**. It appears immediately. Repeat `/embed machine add` "
+                "for every other machine, or use `/embed machine edit` to change its specs.",
+            )
+
+        await self._run(interaction, action)
+
+    @machine_group.command(
+        name="edit", description="Edit a machine button and its private details. Use none to clear."
+    )
+    @app_commands.describe(
+        embed="Saved embed name (autocomplete)",
+        button="Main button (autocomplete)",
+        option="Option button under the selected main button (autocomplete)",
+        machine="Machine button under the selected option (autocomplete)",
+        name="New machine name",
+        price="New price text, or none to clear",
+        ram="RAM, or none to clear.",
+        cpu="CPU, or none to clear.",
+        storage="Storage, or none to clear.",
+        ddos="DDoS protection, or none to clear.",
+        location="Server location, or none to clear.",
+        features="Features. Use \\n between items; none clears.",
+        description="Machine description, or none to clear.",
+        emoji="New emoji, or none to clear.",
+        style="New button color: Blurple, Gray, Green or Red",
+        color="New details embed color, or none to use the main color",
+    )
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete,
+        button=button_autocomplete,
+        option=option_autocomplete,
+        machine=plan_autocomplete,
+        color=color_autocomplete,
+    )
+    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @_admin
+    async def machine_edit(
+        self,
+        interaction: discord.Interaction,
+        embed: str,
+        button: str,
+        option: str,
+        machine: str,
+        name: str | None = None,
+        price: str | None = None,
+        ram: str | None = None,
+        cpu: str | None = None,
+        storage: str | None = None,
+        ddos: str | None = None,
+        location: str | None = None,
+        features: str | None = None,
+        description: str | None = None,
+        emoji: str | None = None,
+        style: str | None = None,
+        color: str | None = None,
+    ) -> None:
+        guild = interaction.guild
+        assert guild is not None
+
+        async def action():
+            current = await embed_service.require_embed_by_name(guild.id, embed)
+            button_obj = _pick(current.get("buttons"), button)
+            if button_obj is None:
+                raise _button_missing(button)
+            option_obj = _pick(button_obj.get("options"), option)
+            if option_obj is None:
+                raise _option_missing(option)
+            machine_obj = _pick(option_obj.get("plans"), machine)
+            if machine_obj is None:
+                raise EmbedError(
+                    f'Machine ID "{str(machine or "").strip()}" was not found under that option. '
+                    "Pick one from autocomplete."
+                )
+            patch: dict = {}
+            for field, value in (
+                ("name", name),
+                ("price", price),
+                ("ram", ram),
+                ("cpu", cpu),
+                ("storage", storage),
+                ("ddos", ddos),
+                ("location", location),
+                ("features", features),
+                ("description", description),
+                ("emoji", emoji),
+                ("style", style),
+                ("color", color),
+            ):
+                if value is not None:
+                    patch[field] = value
+            if not patch:
+                raise EmbedError("Provide at least one field to change.")
+            updated = await embed_service.update_plan(
+                guild.id, current["id"], button_obj["id"], option_obj["id"], machine_obj["id"], patch
+            )
+            return ui.success(
+                "Machine button updated",
+                f"Updated **{updated['name']}** (ID {updated['id']}) on the third (Level 3) embed "
+                f"for option **{option_obj['label']}** in **{current['name']}**. "
+                "The live menu shows the new details immediately.",
+            )
+
+        await self._run(interaction, action)
+
+    @machine_group.command(name="remove", description="Remove a machine button from the third (Level 3) embed.")
+    @app_commands.describe(
+        embed="Saved embed name (autocomplete)",
+        button="Main button (autocomplete)",
+        option="Option button under the selected main button (autocomplete)",
+        machine="Machine button under the selected option (autocomplete)",
+    )
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete,
+        button=button_autocomplete,
+        option=option_autocomplete,
+        machine=plan_autocomplete,
+    )
+    @_admin
+    async def machine_remove(
+        self, interaction: discord.Interaction, embed: str, button: str, option: str, machine: str
+    ) -> None:
+        guild = interaction.guild
+        assert guild is not None
+
+        async def action():
+            current = await embed_service.require_embed_by_name(guild.id, embed)
+            button_obj = _pick(current.get("buttons"), button)
+            if button_obj is None:
+                raise _button_missing(button)
+            option_obj = _pick(button_obj.get("options"), option)
+            if option_obj is None:
+                raise _option_missing(option)
+            machine_obj = _pick(option_obj.get("plans"), machine)
+            if machine_obj is None:
+                raise EmbedError(
+                    f'Machine ID "{str(machine or "").strip()}" was not found under that option. '
+                    "Pick one from autocomplete."
+                )
+            removed = await embed_service.delete_plan(
+                guild.id, current["id"], button_obj["id"], option_obj["id"], machine_obj["id"]
+            )
+            return ui.success(
+                "Machine button removed",
+                f"Removed **{removed['name']}** (ID {removed['id']}) from the third (Level 3) "
+                f"embed for option **{option_obj['label']}** in **{current['name']}**. "
+                "The live menu updates immediately.",
             )
 
         await self._run(interaction, action)

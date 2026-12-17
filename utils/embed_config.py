@@ -34,6 +34,7 @@ LIMITS = {
 }
 
 COLOR_NAMES = {
+    # Core Discord colors and existing aliases
     "blurple": 0x5865F2,
     "brand": 0x5865F2,
     "blue": 0x3498DB,
@@ -56,9 +57,66 @@ COLOR_NAMES = {
     "darkgrey": 0x2C3E50,
     "black": 0x000000,
     "white": 0xFFFFFF,
+    # Premium palette
+    "midnight": 0x0B1020,
+    "obsidian": 0x111827,
+    "charcoal": 0x1F2937,
+    "slate": 0x334155,
+    "steel": 0x64748B,
+    "silver": 0xC0C0C0,
+    "platinum": 0xE5E4E2,
+    "royalblue": 0x2563EB,
+    "sapphire": 0x0F52BA,
+    "cobalt": 0x0047AB,
+    "ocean": 0x0EA5E9,
+    "sky": 0x38BDF8,
+    "cyan": 0x06B6D4,
+    "ice": 0xA5F3FC,
+    "turquoise": 0x40E0D0,
+    "mint": 0x34D399,
+    "jade": 0x00A86B,
+    "emerald": 0x10B981,
+    "forest": 0x166534,
+    "lime": 0x84CC16,
+    "olive": 0x808000,
+    "amber": 0xF59E0B,
+    "sunset": 0xFF7A18,
+    "coral": 0xFF6B6B,
+    "peach": 0xFFB07C,
+    "bronze": 0xB87333,
+    "copper": 0xC27C3E,
+    "rosegold": 0xB76E79,
+    "crimson": 0xDC143C,
+    "ruby": 0xE0115F,
+    "burgundy": 0x800020,
+    "wine": 0x722F37,
+    "maroon": 0x800000,
+    "scarlet": 0xFF2400,
+    "amethyst": 0x9966CC,
+    "violet": 0x8B5CF6,
+    "royalpurple": 0x7851A9,
+    "indigo": 0x4F46E5,
+    "lavender": 0xB497FF,
+    "magenta": 0xD946EF,
+    "fuchsia": 0xFF00FF,
+    "neonpink": 0xFF4DA6,
+    "hotpink": 0xFF69B4,
+    "rose": 0xF43F5E,
+    "blush": 0xFF8FA3,
+    "neonblue": 0x00E5FF,
+    "neongreen": 0x39FF14,
 }
 
 BUTTON_STYLE_VALUES = {"primary": 1, "secondary": 2, "success": 3, "danger": 4}
+BUTTON_STYLE_ALIASES = {
+    "blurple": 1,
+    "blue": 1,
+    "indigo": 1,
+    "gray": 2,
+    "grey": 2,
+    "green": 3,
+    "red": 4,
+}
 BUTTON_STYLE_NAMES = {1: "Primary", 2: "Secondary", 3: "Success", 4: "Danger"}
 
 DEFAULTS = {
@@ -85,10 +143,10 @@ PREVIEW_NOTICE = "Preview mode — only you can see this. Nothing is sent to tic
 MENU_UNAVAILABLE = "This menu is no longer available. An administrator may have changed or removed it."
 
 STYLE_CHOICES = [
-    ("Primary (blurple)", "Primary"),
-    ("Secondary (gray)", "Secondary"),
-    ("Success (green)", "Success"),
-    ("Danger (red)", "Danger"),
+    ("Blurple (Primary)", "Primary"),
+    ("Gray (Secondary)", "Secondary"),
+    ("Green (Success)", "Success"),
+    ("Red (Danger)", "Danger"),
 ]
 
 
@@ -187,8 +245,9 @@ def parse_color(raw: object, *, field: str = "Color") -> int:
     if re.fullmatch(r"[0-9a-f]{6}", hex_value):
         return int(hex_value, 16)
     raise EmbedError(
-        f"{field} must be a hex code like #5865F2 or a color name. "
-        f"Valid names: {', '.join(COLOR_NAMES)}."
+        f"{field} must be a hex code like #5865F2 or a named color such as midnight, "
+        "sapphire, emerald, gold, crimson, violet, rose or platinum. "
+        "Pick a name from autocomplete, or enter any 6-digit hex code."
     )
 
 
@@ -265,7 +324,12 @@ def parse_button_style(raw: object, *, field: str = "Button style") -> int:
         key = raw.strip().lower()
         if key in BUTTON_STYLE_VALUES:
             return BUTTON_STYLE_VALUES[key]
-    raise EmbedError(f"{field} must be Primary, Secondary, Success or Danger.")
+        if key in BUTTON_STYLE_ALIASES:
+            return BUTTON_STYLE_ALIASES[key]
+    raise EmbedError(
+        f"{field} must be Blurple (Primary), Gray (Secondary), Green (Success) or Red (Danger). "
+        "Discord allows these four button colors."
+    )
 
 
 def assert_embed_total(title: str = "", description: str = "", footer: str = "",

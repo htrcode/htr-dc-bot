@@ -17,8 +17,14 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 - `/embed create`, `edit`, `delete`, `list`, `preview`, `publish`, `help`
 - `/embed button add|edit|remove` — main buttons and their Level 2 embeds
 - `/embed option add|edit|remove` — option buttons and their Level 3 embeds
-- `/embed plan add|edit|remove` — plan buttons and their detail fields
+- `/embed machine add|edit|remove` — buttons on the Level 3 embed for each machine,
+  with optional specs, price, description and a private details card
+- `/embed plan add|edit|remove` — same Level 3 buttons with plan pricing and specs
 - `/embed ticket set|clear` — optional fallback ticket channel per embed
+- Premium embed color names with autocomplete (midnight, sapphire, emerald,
+  gold, crimson, violet, rose, platinum and more), plus any 6-digit hex code.
+  Button colors use Discord's four allowed styles: Blurple, Gray, Green, Red.
+  Each machine/plan details card can set its own embed color.
 - Picking a plan sends its details to the user's newest open ticket channel
   (from the existing ticket system), or to the configured fallback channel.
   If neither exists, the user sees a clear "no ticket channel" message.
@@ -26,7 +32,9 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   persistent custom IDs and read fresh configuration from storage, so they
   survive restarts and work for many users at the same time.
 - Configuration is saved in `data/store.json`; up to 25 main buttons and
-  24 options/plans per level (the Back button uses one of Discord's 25 slots).
+  24 machine/plan buttons per option (the Back button uses one of Discord's
+  25 slots). Multiple machines under one option show as buttons inside the
+  third (Level 3) embed.
 
 **Branding** (`cogs/utility.py`)
 - `/branding-tagline [text]` — sets a short line (e.g. `HectorHosting •

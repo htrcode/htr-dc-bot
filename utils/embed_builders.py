@@ -84,9 +84,10 @@ def build_plan_embed(
     result = discord.Embed(
         title=plan.get("name") or None,
         description=plan.get("description") or None,
-        color=_color(embed.get("color")),
+        color=_color(plan.get("color") if plan.get("color") is not None else embed.get("color")),
     )
-    result.add_field(name=PLAN_FIELD_NAMES["price"], value=plan.get("price") or "-", inline=True)
+    if plan.get("price"):
+        result.add_field(name=PLAN_FIELD_NAMES["price"], value=plan["price"], inline=True)
     for key in ("ram", "cpu", "storage", "ddos", "location"):
         if plan.get(key):
             result.add_field(name=PLAN_FIELD_NAMES[key], value=plan[key], inline=True)
