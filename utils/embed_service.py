@@ -5,6 +5,7 @@ import copy
 import datetime as dt
 
 from utils import storage
+from utils.embed_pricing import base_price_text, normalize_percent, parse_discount, plan_price_text
 from utils.embed_config import (
     DEFAULTS,
     LIMITS,
@@ -274,6 +275,232 @@ def structure_summary(embed: dict) -> dict:
         "buttons_without_options": sum(1 for b in buttons if not b.get("options")),
         "options_without_plans": sum(1 for o in options if not o.get("plans")),
     }
+
+
+async def create_full_embed(guild_id: int, data: dict) -> dict:
+    """Create a complete category -> location -> machine menu in one save.
+
+    Any validation error aborts the whole save, so a partial menu is never left behind.
+    """
+    def mutate(g: dict) -> dict:
+        name = normalize_embed_name(data.get("name"))
+        embeds = g.setdefault("embeds", {})
+        if name in embeds:
+            raise EmbedError(f'An embed named "{name}" already exists. Delete it first or pick another name.')
+
+        title = normalize_optional_line(
+            data.get("title"), field="Embed title", max_len=LIMITS["EMBED_TITLE"]
+        )
+        description = normalize_paragraph(
+            data.get("description"), field="Embed description", max_len=LIMITS["EMBED_DESCRIPTION"]
+        )
+        color = DEFAULTS["COLOR"] if data.get("color") is None else parse_color(data.get("color"), field="Embed color")
+        footer = normalize_optional_paragraph(
+            data.get("footer"), field="Embed footer", max_len=LIMITS["EMBED_FOOTER"]
+        )
+        assert_embed_total(title, description, footer or "", label="Main embed")
+        raw_ticket = data.get("ticket_channel_id")
+        ticket_channel_id = None if raw_ticket is None else parse_positive_id(raw_ticket, "Ticket channel")
+
+        raw_categories = data.get("categories") or []
+        if not raw_categories:
+            raise EmbedError("Add at least one category before saving. Categories become the main buttons.")
+        if len(raw_categories) > LIMITS["MAX_MAIN_BUTTONS"]:
+            raise EmbedError(
+                f"You can add at most {LIMITS['MAX_MAIN_BUTTONS']} categories (main buttons)."
+            )
+        categories: list[dict] = []
+        seen_categories: set[str] = set()
+        for index, raw in enumerate(raw_categories, 1):
+            value = _validated_button(
+                {
+                    "label": raw.get("label"),
+                    "emoji": raw.get("emoji"),
+                    "style": raw.get("style") if raw.get("style") is not None else DEFAULTS["MAIN_STYLE"],
+                    "level2_title": raw.get("title"),
+                    "level2_description": raw.get("description"),
+                    "level2_color": raw.get("color"),
+                    "level2_footer": raw.get("footer"),
+                    "back_label": raw.get("back_label"),
+                    "back_style": raw.get("back_style"),
+                },
+                DEFAULTS["BACK_LABEL"],
+            )
+            key = value["label"].casefold()
+            if key in seen_categories:
+                raise EmbedError(
+                    f'Category "{value["label"]}" appears more than once. Give each category a different name.'
+                )
+            seen_categories.add(key)
+            categories.append(value)
+
+        raw_locations = data.get("locations") or []
+        if not raw_locations:
+            raise EmbedError("Add at least one location before saving. Locations become the Level 2 buttons.")
+        if len(raw_locations) > LIMITS["MAX_OPTIONS_PER_BUTTON"]:
+            raise EmbedError(
+                f"You can add at most {LIMITS['MAX_OPTIONS_PER_BUTTON']} locations, because the Back "
+                "button uses one Discord button slot."
+            )
+        locations: list[dict] = []
+        seen_locations: set[str] = set()
+        for raw in raw_locations:
+            value = _validated_option(
+                {
+                    "label": raw.get("label"),
+                    "emoji": raw.get("emoji"),
+                    "style": raw.get("style") if raw.get("style") is not None else DEFAULTS["OPTION_STYLE"],
+                    "level3_title": raw.get("title"),
+                    "level3_description": raw.get("description"),
+                    "level3_color": raw.get("color"),
+                    "level3_footer": raw.get("footer"),
+                    "back_label": raw.get("back_label"),
+                    "back_style": raw.get("back_style"),
+                },
+                DEFAULTS["BACK_LABEL"],
+            )
+            key = value["label"].casefold()
+            if key in seen_locations:
+                raise EmbedError(
+                    f'Location "{value["label"]}" appears more than once. Give each location a different name.'
+                )
+            seen_locations.add(key)
+            locations.append(value)
+
+        raw_machines = data.get("machines") or []
+        if not raw_machines:
+            raise EmbedError("Add at least one machine line before saving.")
+
+        def resolve_targets(raw_tokens: object, items: list[dict], field: str, field_label: str) -> list[dict]:
+            tokens = [str(token).strip() for token in (raw_tokens or ["all"]) if str(token).strip()]
+            if not tokens or any(token.lower() in ("all", "*") for token in tokens):
+                return list(items)
+            by_name = {item[field].casefold(): item for item in items}
+            resolved: list[dict] = []
+            seen: set[str] = set()
+            for token in tokens:
+                item = by_name.get(token.casefold())
+                if item is None:
+                    available = ", ".join(entry[field] for entry in items)
+                    raise EmbedError(
+                        f'Unknown {field_label} "{token}" in the quick build. Available {field_label}s: {available}.'
+                    )
+                key = item[field].casefold()
+                if key not in seen:
+                    seen.add(key)
+                    resolved.append(item)
+            return resolved
+
+        plan_map: dict[tuple[str, str], list[dict]] = {
+            (category["label"].casefold(), location["label"].casefold()): []
+            for category in categories
+            for location in locations
+        }
+        for index, raw in enumerate(raw_machines, 1):
+            category_targets = resolve_targets(raw.get("categories"), categories, "label", "category")
+            location_targets = resolve_targets(raw.get("locations"), locations, "label", "location")
+            machine_name = normalize_line(
+                raw.get("name"), field=f"Machine line {index} CPU/machine name", max_len=LIMITS["PLAN_NAME"]
+            )
+            usd_cents = raw.get("usd_cents")
+            inr_paise = raw.get("inr_paise")
+            if (
+                not isinstance(usd_cents, int) or isinstance(usd_cents, bool) or usd_cents < 0
+                or not isinstance(inr_paise, int) or isinstance(inr_paise, bool) or inr_paise < 0
+            ):
+                raise EmbedError(f"Machine line {index} needs valid USD and INR prices.")
+            for category in category_targets:
+                for location in location_targets:
+                    key = (category["label"].casefold(), location["label"].casefold())
+                    plans = plan_map[key]
+                    if any(plan["name"].casefold() == machine_name.casefold() for plan in plans):
+                        raise EmbedError(
+                            f'Machine "{machine_name}" is listed more than once under '
+                            f'**{category["label"]} / {location["label"]}**. Remove the duplicate line.'
+                        )
+                    if len(plans) >= LIMITS["MAX_PLANS_PER_OPTION"]:
+                        raise EmbedError(
+                            f'**{category["label"]} / {location["label"]}** has more than '
+                            f'{LIMITS["MAX_PLANS_PER_OPTION"]} machine buttons. Reduce the machine lines '
+                            "for that location."
+                        )
+                    merged = {
+                        "name": machine_name,
+                        "embed_title": None,
+                        "price": base_price_text(usd_cents, inr_paise),
+                        "ram": raw.get("ram"),
+                        "cpu": machine_name,
+                        "storage": raw.get("storage"),
+                        "ddos": raw.get("ddos"),
+                        "location": location["label"],
+                        "features": raw.get("features"),
+                        "description": None,
+                        "emoji": None,
+                        "style": DEFAULTS["PLAN_STYLE"],
+                        "color": None,
+                    }
+                    value = _validated_plan(merged, footer)
+                    plans.append({
+                        **value,
+                        "price_usd_cents": usd_cents,
+                        "price_inr_paise": inr_paise,
+                        "discount_percent": "0",
+                    })
+
+        g["embed_counter"] = int(g.get("embed_counter", 0)) + 1
+        timestamp = _now()
+        embed = {
+            "id": g["embed_counter"],
+            "name": name,
+            "title": title,
+            "description": description,
+            "color": color,
+            "footer": footer,
+            "thumbnail": None,
+            "image": None,
+            "ticket_channel_id": ticket_channel_id,
+            "published_channel_id": None,
+            "published_message_id": None,
+            "buttons": [],
+            "created_at": timestamp,
+            "updated_at": timestamp,
+        }
+        for category in categories:
+            g["embed_button_counter"] = int(g.get("embed_button_counter", 0)) + 1
+            button = {
+                "id": g["embed_button_counter"],
+                "position": _next_position(embed["buttons"]),
+                **category,
+                "options": [],
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
+            embed["buttons"].append(button)
+            for location in locations:
+                g["embed_option_counter"] = int(g.get("embed_option_counter", 0)) + 1
+                option = {
+                    "id": g["embed_option_counter"],
+                    "position": _next_position(button["options"]),
+                    **location,
+                    "plans": [],
+                    "created_at": timestamp,
+                    "updated_at": timestamp,
+                }
+                button["options"].append(option)
+                for plan_template in plan_map[(category["label"].casefold(), location["label"].casefold())]:
+                    g["embed_plan_counter"] = int(g.get("embed_plan_counter", 0)) + 1
+                    plan = {
+                        "id": g["embed_plan_counter"],
+                        "position": _next_position(option["plans"]),
+                        **plan_template,
+                        "created_at": timestamp,
+                        "updated_at": timestamp,
+                    }
+                    option["plans"].append(plan)
+        embeds[name] = embed
+        return embed
+
+    return await storage.mutate_guild_state(guild_id, mutate)
 
 
 # ------------------------------------------------------------------ buttons
@@ -684,6 +911,11 @@ async def update_plan(
         value = _validated_plan(candidate, embed.get("footer"))
         for key in keys:
             current[key] = value[key]
+        if "price" in keys:
+            # A manually typed price is no longer tied to the USD/INR base values.
+            current["price_usd_cents"] = None
+            current["price_inr_paise"] = None
+            current["discount_percent"] = "0"
         current["updated_at"] = _now()
         option["updated_at"] = current["updated_at"]
         button["updated_at"] = current["updated_at"]
@@ -707,5 +939,126 @@ async def delete_plan(
         button["updated_at"] = timestamp
         embed["updated_at"] = timestamp
         return plan
+
+    return await storage.mutate_guild_state(guild_id, mutate)
+
+
+# ------------------------------------------------------------------ discounts
+
+def _filter_tokens(raw: object) -> list[str] | None:
+    if raw is None:
+        return None
+    tokens = [part.strip() for part in str(raw).split(",") if part.strip()]
+    if not tokens or any(token.lower() in ("all", "*") for token in tokens):
+        return None
+    return tokens
+
+
+def _item_matches(item: dict, tokens: list[str] | None, id_key: str, label_key: str) -> bool:
+    if tokens is None:
+        return True
+    for token in tokens:
+        if token.isdigit() and str(item.get(id_key)) == token:
+            return True
+        if str(item.get(label_key) or "").strip().casefold() == token.casefold():
+            return True
+    return False
+
+
+def _check_filter_tokens(items: list[dict], tokens: list[str] | None, id_key: str, label_key: str, field: str) -> None:
+    if tokens is None:
+        return
+    missing: list[str] = []
+    for token in tokens:
+        found = False
+        for item in items:
+            if token.isdigit() and str(item.get(id_key)) == token:
+                found = True
+                break
+            if str(item.get(label_key) or "").strip().casefold() == token.casefold():
+                found = True
+                break
+        if not found:
+            missing.append(token)
+    if missing:
+        raise EmbedError(
+            f'No {field} matches: {", ".join(missing)}. Pick a name from autocomplete, '
+            "separate several names with commas, or leave it empty for all."
+        )
+
+
+async def apply_discount(
+    guild_id: int,
+    embed_id: object,
+    *,
+    percent: object,
+    category: object = None,
+    location: object = None,
+    cpu: object = None,
+) -> dict:
+    """Apply or remove a discount for matching plans and update both USD and INR prices."""
+    percent_value = parse_discount(percent)
+    category_tokens = _filter_tokens(category)
+    location_tokens = _filter_tokens(location)
+    cpu_tokens = _filter_tokens(cpu)
+
+    def mutate(g: dict) -> dict:
+        embed = _require_embed_for_update(g, embed_id)
+        buttons = embed.get("buttons", [])
+        options_all = [option for button in buttons for option in button.get("options", [])]
+        plans_all = [plan for option in options_all for plan in option.get("plans", [])]
+        _check_filter_tokens(buttons, category_tokens, "id", "label", "category")
+        _check_filter_tokens(options_all, location_tokens, "id", "label", "location")
+        _check_filter_tokens(plans_all, cpu_tokens, "id", "name", "CPU/plan")
+
+        updated = 0
+        skipped = 0
+        matched = 0
+        timestamp = _now()
+        for button in buttons:
+            if not _item_matches(button, category_tokens, "id", "label"):
+                continue
+            for option in button.get("options", []):
+                if not _item_matches(option, location_tokens, "id", "label"):
+                    continue
+                for plan in option.get("plans", []):
+                    if not _item_matches(plan, cpu_tokens, "id", "name"):
+                        continue
+                    matched += 1
+                    usd_cents = plan.get("price_usd_cents")
+                    inr_paise = plan.get("price_inr_paise")
+                    if (
+                        not isinstance(usd_cents, int) or isinstance(usd_cents, bool) or usd_cents < 0
+                        or not isinstance(inr_paise, int) or isinstance(inr_paise, bool) or inr_paise < 0
+                    ):
+                        skipped += 1
+                        continue
+                    candidate = copy.deepcopy(plan)
+                    candidate["price"] = plan_price_text(usd_cents, inr_paise, percent_value)
+                    candidate["discount_percent"] = normalize_percent(percent_value)
+                    value = _validated_plan(candidate, embed.get("footer"))
+                    plan["price"] = value["price"]
+                    plan["discount_percent"] = normalize_percent(percent_value)
+                    plan["updated_at"] = timestamp
+                    option["updated_at"] = timestamp
+                    button["updated_at"] = timestamp
+                    updated += 1
+        if matched == 0:
+            raise EmbedError(
+                "No plans matched those filters. Check the category, location and CPU names, or leave them empty for all."
+            )
+        if updated == 0:
+            raise EmbedError(
+                "The matching plans use manually typed prices and have no USD/INR base prices. "
+                "Only plans created by the quick builder can take automatic USD/INR discounts."
+            )
+        embed["updated_at"] = timestamp
+        return {
+            "embed": embed.get("name"),
+            "updated": updated,
+            "skipped": skipped,
+            "matched": matched,
+            "percent": normalize_percent(percent_value),
+        }
 
     return await storage.mutate_guild_state(guild_id, mutate)

@@ -9,7 +9,12 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 
 ## Features
 
-**Interactive embed menus** (`cogs/embed.py`)
+**Interactive embed menus** (`cogs/embed.py`, `cogs/embed_manage.py`)
+- **One-command full menu:** `/embed-manage build [ticket_channel]` opens a private wizard and builds the whole menu in one save: main buttons (for example Performance, Standard, Budget), location buttons under every category (for example India, Germany, UK, France, Singapore), and CPU/machine buttons under every location. Each machine line stores a USD base price and an INR base price, so the Level 4 plan card shows both prices and the ticket channel link.
+  - Categories: one per line, `Name | Level 2 description`.
+  - Locations: one per line, `Name | Level 3 description`.
+  - Machines: one per line, `Category | Locations | CPU name | USD | INR | RAM | Storage | DDoS | Features`. Use `all` for Category or Locations, commas for several names, and `-` for an empty optional column.
+- **Discounts:** `/embed-manage discount embed:<name> percent:<0-100> [category] [location] [cpu]` applies a discount to matching plans and recalculates both USD and INR prices in every targeted Level 4 plan card. Leave a filter empty for all, or use commas for several names/IDs. `percent:0` removes the discount. A new percent always recalculates from the base prices, so discounts never stack. Plans with manually typed price text are skipped.
 - `/embed` command group for administrator-built multi-level menus:
   public main embed → private Level 2 buttons → private Level 3 plans →
   private plan details with RAM, CPU, storage, DDoS, location, features,

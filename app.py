@@ -30,6 +30,7 @@ INITIAL_EXTENSIONS = (
     "cogs.reviews",
     "cogs.panels",
     "cogs.embed",
+    "cogs.embed_manage",
     "cogs.utility",
     "cogs.announce",
     "cogs.giveaways",

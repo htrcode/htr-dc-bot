@@ -18,7 +18,7 @@ LIMITS = {
     "LEVEL_DESCRIPTION": 3500,
     "LEVEL_FOOTER": 1000,
     "PLAN_NAME": 80,
-    "PLAN_PRICE": 80,
+    "PLAN_PRICE": 220,
     "PLAN_RAM": 80,
     "PLAN_CPU": 150,
     "PLAN_STORAGE": 150,
