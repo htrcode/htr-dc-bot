@@ -15,6 +15,9 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   private plan details with RAM, CPU, storage, DDoS, location, features,
   price and description
 - `/embed create`, `edit`, `delete`, `list`, `preview`, `publish`, `help`
+- `/embed-edit` — one command to change the main embed content, any main or
+  option button name, a Level 2/3 embed, or machine/plan details. Pick the
+  section, then fill only the fields for that section.
 - `/embed button add|edit|remove` — main buttons and their Level 2 embeds
 - `/embed option add|edit|remove` — option buttons and their Level 3 embeds
 - `/embed machine add|edit|remove` — buttons on the Level 3 embed for each machine,

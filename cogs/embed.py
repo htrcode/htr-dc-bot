@@ -22,6 +22,12 @@ from utils.embed_config import (
 log = logging.getLogger("bot.embed")
 
 STYLE_CHOICE_LIST = [app_commands.Choice(name=name, value=value) for name, value in STYLE_CHOICES]
+EDIT_SECTION_CHOICES = [
+    app_commands.Choice(name="Main embed", value="main"),
+    app_commands.Choice(name="Main button + Level 2", value="button"),
+    app_commands.Choice(name="Option + Level 3", value="option"),
+    app_commands.Choice(name="Machine/plan + details", value="machine"),
+]
 
 HELP_TEXT = "\n".join([
     "**Interactive embed builder — quick workflow**",
@@ -32,7 +38,8 @@ HELP_TEXT = "\n".join([
     "5. `/embed preview embed` — click through the whole flow privately. Nothing is sent to ticket channels in preview.",
     "6. `/embed publish embed channel` — post the public main embed.",
     "",
-    "**Manage:** `/embed edit`, `/embed button edit|remove`, `/embed option edit|remove`, "
+    "**Manage:** `/embed edit`, `/embed-edit` (one command to edit main content, button names and any level), "
+    "`/embed button edit|remove`, `/embed option edit|remove`, "
     "`/embed machine edit|remove`, `/embed plan edit|remove`, `/embed ticket set|clear`, "
     "`/embed delete`, `/embed list`.",
     "",
@@ -442,6 +449,249 @@ class EmbedMenus(commands.Cog):
                 "Embed updated",
                 f"Updated embed **{updated['name']}**.{_sync_note(sync, updated['name'])}",
             )
+
+        await self._run(interaction, action)
+
+    @app_commands.command(
+        name="embed-edit",
+        description="Edit any part of an embed, including button names, in one command.",
+    )
+    @app_commands.describe(
+        embed="Embed name (autocomplete)",
+        section="Which part to edit",
+        button="Main button (needed for button, option or machine)",
+        option="Option under that main button",
+        machine="Machine/plan under that option",
+        label="New main or option button name",
+        name="New machine/plan name (button text)",
+        title="New title for main, Level 2 or Level 3 embed",
+        description="New description. Use\\n for new lines; none clears on main/machine.",
+        color="Color name or hex; none clears an optional color",
+        footer="New footer, or none to clear.",
+        thumbnail="Thumbnail URL, or none to clear.",
+        image="Image URL, or none to clear.",
+        emoji="New button emoji, or none to clear.",
+        style="New button color",
+        back_label="New Back button label",
+        price="New price, or none to clear.",
+        ram="RAM, or none to clear.",
+        cpu="CPU, or none to clear.",
+        storage="Storage, or none to clear.",
+        ddos="DDoS protection, or none to clear.",
+        location="Server location, or none to clear.",
+        features="Features, \\n between items; none clears.",
+    )
+    @app_commands.autocomplete(
+        embed=embed_name_autocomplete,
+        button=button_autocomplete,
+        option=option_autocomplete,
+        machine=plan_autocomplete,
+        color=color_autocomplete,
+    )
+    @app_commands.choices(section=EDIT_SECTION_CHOICES, style=STYLE_CHOICE_LIST)
+    @_admin
+    async def embed_edit_all(
+        self,
+        interaction: discord.Interaction,
+        embed: str,
+        section: str,
+        button: str | None = None,
+        option: str | None = None,
+        machine: str | None = None,
+        label: str | None = None,
+        name: str | None = None,
+        title: str | None = None,
+        description: str | None = None,
+        color: str | None = None,
+        footer: str | None = None,
+        thumbnail: str | None = None,
+        image: str | None = None,
+        emoji: str | None = None,
+        style: str | None = None,
+        back_label: str | None = None,
+        price: str | None = None,
+        ram: str | None = None,
+        cpu: str | None = None,
+        storage: str | None = None,
+        ddos: str | None = None,
+        location: str | None = None,
+        features: str | None = None,
+    ) -> None:
+        guild = interaction.guild
+        assert guild is not None
+
+        async def action():
+            current = await embed_service.require_embed_by_name(guild.id, embed)
+            fields = {
+                "label": label,
+                "name": name,
+                "title": title,
+                "description": description,
+                "color": color,
+                "footer": footer,
+                "thumbnail": thumbnail,
+                "image": image,
+                "emoji": emoji,
+                "style": style,
+                "back_label": back_label,
+                "price": price,
+                "ram": ram,
+                "cpu": cpu,
+                "storage": storage,
+                "ddos": ddos,
+                "location": location,
+                "features": features,
+            }
+
+            def reject(extra: dict[str, object], allowed: set[str], target: str) -> None:
+                bad = [key for key in fields if key not in allowed and fields[key] is not None]
+                bad += [key for key, value in extra.items() if value is not None]
+                if bad:
+                    names = ", ".join(f"`{key}`" for key in bad)
+                    raise EmbedError(f"These fields do not apply to {target}: {names}.")
+
+            key = str(section or "").strip().lower()
+
+            if key == "main":
+                reject(
+                    {"button": button, "option": option, "machine": machine},
+                    {"title", "description", "color", "footer", "thumbnail", "image"},
+                    "the main embed",
+                )
+                patch = {
+                    field: fields[field]
+                    for field in ("title", "description", "color", "footer", "thumbnail", "image")
+                    if fields[field] is not None
+                }
+                if not patch:
+                    raise EmbedError("Provide at least one field to change.")
+                updated = await embed_service.update_embed(guild.id, current["id"], patch)
+                sync = await embed_publisher.sync_published_embed(self.bot, guild, updated["id"])
+                return ui.success(
+                    "Main embed updated",
+                    f"Updated the main embed **{updated['name']}**."
+                    f"{_sync_note(sync, updated['name'])}",
+                )
+
+            if key == "button":
+                reject(
+                    {"option": option, "machine": machine},
+                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label"},
+                    "a main button",
+                )
+                if not button:
+                    raise EmbedError("Pick a main button with `button` for this section.")
+                target = _pick(current.get("buttons"), button)
+                if target is None:
+                    raise _button_missing(button)
+                mapping = (
+                    ("label", "label"),
+                    ("emoji", "emoji"),
+                    ("style", "style"),
+                    ("title", "level2_title"),
+                    ("description", "level2_description"),
+                    ("color", "level2_color"),
+                    ("footer", "level2_footer"),
+                    ("back_label", "back_label"),
+                )
+                patch = {dest: fields[src] for src, dest in mapping if fields[src] is not None}
+                if not patch:
+                    raise EmbedError("Provide at least one field to change.")
+                updated = await embed_service.update_button(
+                    guild.id, current["id"], target["id"], patch
+                )
+                sync = await embed_publisher.sync_published_embed(self.bot, guild, current["id"])
+                return ui.success(
+                    "Button updated",
+                    f"Updated button **{updated['label']}** (ID {updated['id']}) and its Level 2 "
+                    f"embed in **{current['name']}**.{_sync_note(sync, current['name'])}",
+                )
+
+            if key == "option":
+                reject(
+                    {"machine": machine},
+                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label"},
+                    "an option button",
+                )
+                if not button:
+                    raise EmbedError("Pick a main button with `button` for this section.")
+                if not option:
+                    raise EmbedError("Pick an option with `option` for this section.")
+                button_obj = _pick(current.get("buttons"), button)
+                if button_obj is None:
+                    raise _button_missing(button)
+                option_obj = _pick(button_obj.get("options"), option)
+                if option_obj is None:
+                    raise _option_missing(option)
+                mapping = (
+                    ("label", "label"),
+                    ("emoji", "emoji"),
+                    ("style", "style"),
+                    ("title", "level3_title"),
+                    ("description", "level3_description"),
+                    ("color", "level3_color"),
+                    ("footer", "level3_footer"),
+                    ("back_label", "back_label"),
+                )
+                patch = {dest: fields[src] for src, dest in mapping if fields[src] is not None}
+                if not patch:
+                    raise EmbedError("Provide at least one field to change.")
+                updated = await embed_service.update_option(
+                    guild.id, current["id"], button_obj["id"], option_obj["id"], patch
+                )
+                return ui.success(
+                    "Option updated",
+                    f"Updated option **{updated['label']}** (ID {updated['id']}) and its Level 3 "
+                    f"embed under button **{button_obj['label']}** in **{current['name']}**. "
+                    "The live menu updates immediately.",
+                )
+
+            if key == "machine":
+                reject(
+                    {},
+                    {
+                        "name", "price", "ram", "cpu", "storage", "ddos", "location",
+                        "features", "description", "emoji", "style", "color",
+                    },
+                    "a machine/plan",
+                )
+                if not button:
+                    raise EmbedError("Pick a main button with `button` for this section.")
+                if not option:
+                    raise EmbedError("Pick an option with `option` for this section.")
+                if not machine:
+                    raise EmbedError("Pick a machine/plan with `machine` for this section.")
+                button_obj = _pick(current.get("buttons"), button)
+                if button_obj is None:
+                    raise _button_missing(button)
+                option_obj = _pick(button_obj.get("options"), option)
+                if option_obj is None:
+                    raise _option_missing(option)
+                machine_obj = _pick(option_obj.get("plans"), machine)
+                if machine_obj is None:
+                    raise EmbedError(
+                        f'Machine/plan ID "{str(machine or "").strip()}" was not found under '
+                        "that option. Pick one from autocomplete."
+                    )
+                mapping = (
+                    "name", "price", "ram", "cpu", "storage", "ddos", "location",
+                    "features", "description", "emoji", "style", "color",
+                )
+                patch = {field: fields[field] for field in mapping if fields[field] is not None}
+                if not patch:
+                    raise EmbedError("Provide at least one field to change.")
+                updated = await embed_service.update_plan(
+                    guild.id, current["id"], button_obj["id"], option_obj["id"],
+                    machine_obj["id"], patch,
+                )
+                return ui.success(
+                    "Machine/plan updated",
+                    f"Updated **{updated['name']}** (ID {updated['id']}) under option "
+                    f"**{option_obj['label']}** in **{current['name']}**. The live menu shows "
+                    "the new details immediately.",
+                )
+
+            raise EmbedError("Pick a valid section from the choices.")
 
         await self._run(interaction, action)
 
