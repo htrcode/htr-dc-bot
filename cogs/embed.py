@@ -390,7 +390,7 @@ class EmbedMenus(commands.Cog):
 
     @embed_group.command(name="edit", description="Edit an existing embed. Use none to clear an optional field.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         title="New main embed title",
         description="New description. Use \\n for a new line; use none to clear.",
         color="New hex code or color name",
@@ -446,7 +446,7 @@ class EmbedMenus(commands.Cog):
         await self._run(interaction, action)
 
     @embed_group.command(name="delete", description="Delete an embed, its menus and its published message.")
-    @app_commands.describe(embed="Saved embed name (autocomplete)")
+    @app_commands.describe(embed="Embed name (autocomplete)")
     @app_commands.autocomplete(embed=embed_name_autocomplete)
     @_admin
     async def embed_delete(self, interaction: discord.Interaction, embed: str) -> None:
@@ -511,7 +511,7 @@ class EmbedMenus(commands.Cog):
         await self._run(interaction, action)
 
     @embed_group.command(name="preview", description="Open a private, clickable preview of the menu.")
-    @app_commands.describe(embed="Saved embed name (autocomplete)")
+    @app_commands.describe(embed="Embed name (autocomplete)")
     @app_commands.autocomplete(embed=embed_name_autocomplete)
     @_admin
     async def embed_preview(self, interaction: discord.Interaction, embed: str) -> None:
@@ -553,7 +553,7 @@ class EmbedMenus(commands.Cog):
 
     @embed_group.command(name="publish", description="Post the main embed in a channel, or update it there.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         channel="Channel where the public embed is posted",
     )
     @app_commands.autocomplete(embed=embed_name_autocomplete)
@@ -600,7 +600,7 @@ class EmbedMenus(commands.Cog):
     # ------------------------------------------------------------ ticket commands
 
     @ticket_group.command(name="set", description="Set the fallback ticket channel for an embed.")
-    @app_commands.describe(embed="Saved embed name (autocomplete)", channel="Ticket channel")
+    @app_commands.describe(embed="Embed name (autocomplete)", channel="Ticket channel")
     @app_commands.autocomplete(embed=embed_name_autocomplete)
     @_admin
     async def ticket_set(
@@ -623,7 +623,7 @@ class EmbedMenus(commands.Cog):
         await self._run(interaction, action)
 
     @ticket_group.command(name="clear", description="Remove the fallback ticket channel from an embed.")
-    @app_commands.describe(embed="Saved embed name (autocomplete)")
+    @app_commands.describe(embed="Embed name (autocomplete)")
     @app_commands.autocomplete(embed=embed_name_autocomplete)
     @_admin
     async def ticket_clear(self, interaction: discord.Interaction, embed: str) -> None:
@@ -645,7 +645,7 @@ class EmbedMenus(commands.Cog):
 
     @button_group.command(name="add", description="Add a main button with its own private Level 2 embed.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         label="Text shown on the main button",
         level2_title="Title of the private Level 2 embed",
         level2_description="Level 2 description. Use \\n for a new line.",
@@ -698,7 +698,7 @@ class EmbedMenus(commands.Cog):
 
     @button_group.command(name="edit", description="Rename, restyle or edit a main button and its Level 2 embed.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
         label="New main button text",
         emoji="New emoji, or none to clear.",
@@ -760,7 +760,7 @@ class EmbedMenus(commands.Cog):
         await self._run(interaction, action)
 
     @button_group.command(name="remove", description="Remove a main button and all of its options and plans.")
-    @app_commands.describe(embed="Saved embed name (autocomplete)", button="Main button (autocomplete)")
+    @app_commands.describe(embed="Embed name (autocomplete)", button="Main button (autocomplete)")
     @app_commands.autocomplete(embed=embed_name_autocomplete, button=button_autocomplete)
     @_admin
     async def button_remove(self, interaction: discord.Interaction, embed: str, button: str) -> None:
@@ -793,7 +793,7 @@ class EmbedMenus(commands.Cog):
 
     @option_group.command(name="add", description="Add an option button under a main button, with a Level 3 embed.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
         label="Text shown on the option button",
         title="Title of the private Level 3 embed",
@@ -854,9 +854,9 @@ class EmbedMenus(commands.Cog):
 
     @option_group.command(name="edit", description="Rename, restyle or edit an option button and its Level 3 embed.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
         label="New option button text",
         emoji="New emoji, or none to clear.",
         style="New button style",
@@ -926,9 +926,9 @@ class EmbedMenus(commands.Cog):
 
     @option_group.command(name="remove", description="Remove an option button and all of its plans.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -971,10 +971,10 @@ class EmbedMenus(commands.Cog):
 
     @plan_group.command(name="add", description="Add a machine/plan button on Level 3 with its own details response.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
-        name="Plan/machine name (shown on the Level 3 button and as the details title)",
+        option="Option button (autocomplete)",
+        name="Plan or machine name",
         price="Optional monthly price text, e.g. $9.99/mo",
         ram="RAM specification",
         cpu="CPU specification",
@@ -984,8 +984,8 @@ class EmbedMenus(commands.Cog):
         features="Additional features. Use \\n between items.",
         description="Custom description. Use \\n for a new line.",
         emoji="Optional button emoji",
-        style="Button color: Blurple, Gray, Green or Red (default: Green)",
-        color="Details embed color: premium name or hex (default: main embed color)",
+        style="Button color (default: Green)",
+        color="Details color: name or hex",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1054,9 +1054,9 @@ class EmbedMenus(commands.Cog):
 
     @plan_group.command(name="edit", description="Edit a machine/plan button. Use none to clear an optional field.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
         plan="Machine/plan under the selected option (autocomplete)",
         name="New machine/plan name",
         price="New monthly price text, or none to clear",
@@ -1068,8 +1068,8 @@ class EmbedMenus(commands.Cog):
         features="Features. Use \\n between items; none clears.",
         description="Custom description, or none to clear.",
         emoji="New emoji, or none to clear.",
-        style="New button color: Blurple, Gray, Green or Red",
-        color="New details embed color, or none to use the main color",
+        style="New button color",
+        color="New details color, or none",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1145,9 +1145,9 @@ class EmbedMenus(commands.Cog):
 
     @plan_group.command(name="remove", description="Remove a machine/plan button from an option.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
         plan="Plan under the selected option (autocomplete)",
     )
     @app_commands.autocomplete(
@@ -1191,10 +1191,10 @@ class EmbedMenus(commands.Cog):
         name="add", description="Add a machine button to the third (Level 3) embed."
     )
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
-        name="Machine name (shown on the Level 3 button and as the details title)",
+        option="Option button (autocomplete)",
+        name="Machine name (button and details title)",
         price="Optional price text, e.g. $9.99/mo",
         ram="RAM specification",
         cpu="CPU specification",
@@ -1204,8 +1204,8 @@ class EmbedMenus(commands.Cog):
         features="Additional machine features. Use \\n between items.",
         description="Machine description. Use \\n for a new line.",
         emoji="Optional button emoji",
-        style="Button color: Blurple, Gray, Green or Red (default: Green)",
-        color="Details embed color: premium name or hex (default: main embed color)",
+        style="Button color (default: Green)",
+        color="Details color: name or hex",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1275,9 +1275,9 @@ class EmbedMenus(commands.Cog):
         name="edit", description="Edit a machine button and its private details. Use none to clear."
     )
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
         machine="Machine button under the selected option (autocomplete)",
         name="New machine name",
         price="New price text, or none to clear",
@@ -1289,8 +1289,8 @@ class EmbedMenus(commands.Cog):
         features="Features. Use \\n between items; none clears.",
         description="Machine description, or none to clear.",
         emoji="New emoji, or none to clear.",
-        style="New button color: Blurple, Gray, Green or Red",
-        color="New details embed color, or none to use the main color",
+        style="New button color",
+        color="New details color, or none",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1371,9 +1371,9 @@ class EmbedMenus(commands.Cog):
 
     @machine_group.command(name="remove", description="Remove a machine button from the third (Level 3) embed.")
     @app_commands.describe(
-        embed="Saved embed name (autocomplete)",
+        embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
-        option="Option button under the selected main button (autocomplete)",
+        option="Option button (autocomplete)",
         machine="Machine button under the selected option (autocomplete)",
     )
     @app_commands.autocomplete(

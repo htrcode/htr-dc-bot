@@ -143,10 +143,10 @@ PREVIEW_NOTICE = "Preview mode — only you can see this. Nothing is sent to tic
 MENU_UNAVAILABLE = "This menu is no longer available. An administrator may have changed or removed it."
 
 STYLE_CHOICES = [
-    ("Blurple (Primary)", "Primary"),
-    ("Gray (Secondary)", "Secondary"),
-    ("Green (Success)", "Success"),
-    ("Red (Danger)", "Danger"),
+    ("Blurple", "Blurple"),
+    ("Gray", "Gray"),
+    ("Green", "Green"),
+    ("Red", "Red"),
 ]
 
 
