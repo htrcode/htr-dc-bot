@@ -13,6 +13,7 @@ from utils.embed_config import (
     EmbedError,
     assert_embed_total,
     format_features,
+    is_clear_value,
     normalize_embed_name,
     normalize_emoji_or_null,
     normalize_line,
@@ -142,7 +143,9 @@ async def create_embed(guild_id: int, data: dict) -> dict:
         if name in embeds:
             raise EmbedError(f'An embed named "{name}" already exists. Use /embed edit to change it.')
 
-        title = normalize_line(data.get("title"), field="Embed title", max_len=LIMITS["EMBED_TITLE"])
+        title = normalize_optional_line(
+            data.get("title"), field="Embed title", max_len=LIMITS["EMBED_TITLE"]
+        )
         description = normalize_paragraph(
             data.get("description"), field="Embed description", max_len=LIMITS["EMBED_DESCRIPTION"]
         )
@@ -190,7 +193,7 @@ async def update_embed(guild_id: int, embed_id: object, patch: dict) -> dict:
             raise EmbedError("Provide at least one field to change.")
         candidate = copy.deepcopy(current)
         if "title" in keys:
-            candidate["title"] = normalize_line(
+            candidate["title"] = normalize_optional_line(
                 patch["title"], field="Embed title", max_len=LIMITS["EMBED_TITLE"]
             )
         if "description" in keys:
@@ -282,7 +285,7 @@ def _validated_button(next_data: dict, back_label_fallback: str) -> dict:
         "label": normalize_line(next_data.get("label"), field="Button label", max_len=LIMITS["BUTTON_LABEL"]),
         "emoji": normalize_emoji_or_null(next_data.get("emoji"), field="Button emoji"),
         "style": parse_button_style(next_data.get("style"), field="Button style"),
-        "level2_title": normalize_line(
+        "level2_title": normalize_optional_line(
             next_data.get("level2_title"), field="Level 2 title", max_len=LIMITS["LEVEL_TITLE"]
         ),
         "level2_description": normalize_paragraph(
@@ -295,9 +298,14 @@ def _validated_button(next_data: dict, back_label_fallback: str) -> dict:
             next_data.get("level2_footer"), field="Level 2 footer", max_len=LIMITS["LEVEL_FOOTER"]
         ),
         "back_label": normalize_line(back_source, field="Back button label", max_len=LIMITS["BACK_LABEL"]),
+        "back_style": parse_button_style(
+            next_data.get("back_style") if next_data.get("back_style") is not None
+            else DEFAULTS["BACK_STYLE"],
+            field="Back button style",
+        ),
     }
     assert_embed_total(
-        value["level2_title"], value["level2_description"], value["level2_footer"] or "",
+        value["level2_title"] or "", value["level2_description"], value["level2_footer"] or "",
         label="Level 2 embed",
     )
     return value
@@ -329,6 +337,7 @@ async def add_button(guild_id: int, embed_id: object, data: dict) -> dict:
                 "level2_color": data.get("level2_color"),
                 "level2_footer": data.get("level2_footer"),
                 "back_label": data.get("back_label"),
+                "back_style": data.get("back_style"),
             },
             DEFAULTS["BACK_LABEL"],
         )
@@ -352,7 +361,7 @@ async def add_button(guild_id: int, embed_id: object, data: dict) -> dict:
 async def update_button(guild_id: int, embed_id: object, button_id: object, patch: dict) -> dict:
     allowed = [
         "label", "emoji", "style", "level2_title", "level2_description",
-        "level2_color", "level2_footer", "back_label",
+        "level2_color", "level2_footer", "back_label", "back_style",
     ]
 
     def mutate(g: dict) -> dict:
@@ -398,7 +407,7 @@ def _validated_option(next_data: dict, back_label_fallback: str) -> dict:
         ),
         "emoji": normalize_emoji_or_null(next_data.get("emoji"), field="Option button emoji"),
         "style": parse_button_style(next_data.get("style"), field="Option button style"),
-        "level3_title": normalize_line(
+        "level3_title": normalize_optional_line(
             next_data.get("level3_title"), field="Level 3 title", max_len=LIMITS["LEVEL_TITLE"]
         ),
         "level3_description": normalize_paragraph(
@@ -411,9 +420,14 @@ def _validated_option(next_data: dict, back_label_fallback: str) -> dict:
             next_data.get("level3_footer"), field="Level 3 footer", max_len=LIMITS["LEVEL_FOOTER"]
         ),
         "back_label": normalize_line(back_source, field="Back button label", max_len=LIMITS["BACK_LABEL"]),
+        "back_style": parse_button_style(
+            next_data.get("back_style") if next_data.get("back_style") is not None
+            else DEFAULTS["BACK_STYLE"],
+            field="Back button style",
+        ),
     }
     assert_embed_total(
-        value["level3_title"], value["level3_description"], value["level3_footer"] or "",
+        value["level3_title"] or "", value["level3_description"], value["level3_footer"] or "",
         label="Level 3 embed",
     )
     return value
@@ -450,6 +464,7 @@ async def add_option(
                 "level3_color": data.get("level3_color"),
                 "level3_footer": data.get("level3_footer"),
                 "back_label": data.get("back_label"),
+                "back_style": data.get("back_style"),
             },
             DEFAULTS["BACK_LABEL"],
         )
@@ -476,7 +491,7 @@ async def update_option(
 ) -> dict:
     allowed = [
         "label", "emoji", "style", "level3_title", "level3_description",
-        "level3_color", "level3_footer", "back_label",
+        "level3_color", "level3_footer", "back_label", "back_style",
     ]
 
     def mutate(g: dict) -> dict:
@@ -519,9 +534,19 @@ async def delete_option(
 
 # ------------------------------------------------------------------ plans
 
+def _normalize_details_title(raw: object) -> str | None:
+    """None = use the plan name, "" = hide the title, text = custom title."""
+    if raw is None:
+        return None
+    if is_clear_value(raw):
+        return ""
+    return normalize_line(raw, field="Details title", max_len=LIMITS["EMBED_TITLE"])
+
+
 def _validated_plan(next_data: dict, embed_footer: str | None) -> dict:
     value = {
         "name": normalize_line(next_data.get("name"), field="Plan name (button label)", max_len=LIMITS["PLAN_NAME"]),
+        "embed_title": _normalize_details_title(next_data.get("embed_title")),
         "price": normalize_optional_line(
             next_data.get("price"), field="Monthly price", max_len=LIMITS["PLAN_PRICE"]
         ),
@@ -557,8 +582,9 @@ def _validated_plan(next_data: dict, embed_footer: str | None) -> dict:
     def field_len(key: str, field_value: str | None) -> int:
         return len(PLAN_FIELD_NAMES[key]) + len(field_value) if field_value else 0
 
+    display_title = value["name"] if value["embed_title"] is None else value["embed_title"]
     total = (
-        len(value["name"])
+        len(display_title)
         + len(value["description"] or "")
         + len(embed_footer or "")
         + field_len("price", value["price"])
@@ -604,6 +630,7 @@ async def add_plan(
             )
         merged = {
             "name": data.get("name"),
+            "embed_title": data.get("embed_title"),
             "price": data.get("price"),
             "ram": data.get("ram"),
             "cpu": data.get("cpu"),
@@ -639,7 +666,7 @@ async def update_plan(
     guild_id: int, embed_id: object, button_id: object, option_id: object, plan_id: object, patch: dict
 ) -> dict:
     allowed = [
-        "name", "price", "ram", "cpu", "storage", "ddos", "location",
+        "name", "embed_title", "price", "ram", "cpu", "storage", "ddos", "location",
         "features", "description", "emoji", "style", "color",
     ]
 

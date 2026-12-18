@@ -31,10 +31,12 @@ EDIT_SECTION_CHOICES = [
 
 HELP_TEXT = "\n".join([
     "**Interactive embed builder — quick workflow**",
-    "1. `/embed create name title description color` — make the public main embed.",
-    "2. `/embed button add embed label level2_title level2_description` — add a main button and its private Level 2 embed.",
-    "3. `/embed option add embed button label title description` — add a button inside Level 2 and its private Level 3 embed.",
-    "4. `/embed machine add embed button option name` — add a machine button inside Level 3. Repeat for each machine; every button opens its own private details. `/embed plan add` adds the same button and adds an optional price.",
+    "1. `/embed create name description title color` — make the public main embed. Title is optional.",
+    "2. `/embed button add embed label level2_description level2_title` — add a main button and its private Level 2 embed. Title is optional.",
+    "3. `/embed option add embed button label description title` — add a button inside Level 2 and its private Level 3 embed. Title is optional.",
+    "4. `/embed machine add embed button option name` — add a machine button inside Level 3. Repeat for each machine; every button opens its own private details. `/embed plan add` adds the same button and adds an optional price. The details title is optional (`title`, or `none` to hide).",
+    "",
+    "**Optional titles:** every embed title can be left empty or cleared with `none`. For a large heading, put `## Your heading` in the description instead. Title fields are small and do not support `##`.",
     "5. `/embed preview embed` — click through the whole flow privately. Nothing is sent to ticket channels in preview.",
     "6. `/embed publish embed channel` — post the public main embed.",
     "",
@@ -44,8 +46,9 @@ HELP_TEXT = "\n".join([
     "`/embed delete`, `/embed list`.",
     "",
     "**Colors:** color fields autocomplete with premium names such as midnight, sapphire, emerald, "
-    "gold, crimson, violet, rose and platinum. Any 6-digit hex code also works. Buttons use Discord's "
-    "four allowed colors: Blurple (Primary), Gray (Secondary), Green (Success) and Red (Danger).",
+    "gold, crimson, violet, rose and platinum. Any 6-digit hex code also works. Every button, "
+    "including Back buttons, uses Discord's four allowed colors: Blurple, Gray, Green and Red. "
+    "Link buttons keep Discord's fixed link style.",
     "",
     "**Input tips:** use `\\n` for a new line. In edit commands, use `none` to clear an optional field.",
     f"**Limits:** {LIMITS['MAX_MAIN_BUTTONS']} main buttons; {LIMITS['MAX_OPTIONS_PER_BUTTON']} options per "
@@ -347,8 +350,8 @@ class EmbedMenus(commands.Cog):
     @embed_group.command(name="create", description="Create a new interactive embed.")
     @app_commands.describe(
         name="Unique name: letters, numbers, hyphens and underscores",
-        title="Main embed title",
-        description="Main embed description. Use \\n for a new line.",
+        title="Optional main embed title. Leave empty for no title; use ## in the description for a large heading.",
+        description="Main embed description. Use \\n for a new line. Supports ## headings.",
         color="Hex code (#5865F2) or color name (blurple). Default: blurple.",
         footer="Small footer text. Use \\n for a new line.",
         thumbnail="Optional thumbnail image URL",
@@ -361,8 +364,8 @@ class EmbedMenus(commands.Cog):
         self,
         interaction: discord.Interaction,
         name: str,
-        title: str,
         description: str,
+        title: str | None = None,
         color: str | None = None,
         footer: str | None = None,
         thumbnail: str | None = None,
@@ -388,7 +391,7 @@ class EmbedMenus(commands.Cog):
                 "Embed created",
                 f"Created embed **{embed['name']}**.\n"
                 f"Next: add a button with `/embed button add embed:{embed['name']} label:... "
-                "level2_title:... level2_description:...`.\n"
+                "level2_description:... level2_title:...`.\n"
                 "Then add options and plans, run `/embed preview embed:"
                 f"{embed['name']}`, and publish with `/embed publish embed:{embed['name']} channel:#...`.",
             )
@@ -398,7 +401,7 @@ class EmbedMenus(commands.Cog):
     @embed_group.command(name="edit", description="Edit an existing embed. Use none to clear an optional field.")
     @app_commands.describe(
         embed="Embed name (autocomplete)",
-        title="New main embed title",
+        title="New main embed title, or none to clear it.",
         description="New description. Use \\n for a new line; use none to clear.",
         color="New hex code or color name",
         footer="New footer, or none to clear.",
@@ -464,7 +467,7 @@ class EmbedMenus(commands.Cog):
         machine="Machine/plan under that option",
         label="New main or option button name",
         name="New machine/plan name (button text)",
-        title="New title for main, Level 2 or Level 3 embed",
+        title="New title, or none to clear it (also hides a machine/plan details title). Use ## in description for a large heading.",
         description="New description. Use\\n for new lines; none clears on main/machine.",
         color="Color name or hex; none clears an optional color",
         footer="New footer, or none to clear.",
@@ -473,6 +476,7 @@ class EmbedMenus(commands.Cog):
         emoji="New button emoji, or none to clear.",
         style="New button color",
         back_label="New Back button label",
+        back_style="New Back color",
         price="New price, or none to clear.",
         ram="RAM, or none to clear.",
         cpu="CPU, or none to clear.",
@@ -488,7 +492,9 @@ class EmbedMenus(commands.Cog):
         machine=plan_autocomplete,
         color=color_autocomplete,
     )
-    @app_commands.choices(section=EDIT_SECTION_CHOICES, style=STYLE_CHOICE_LIST)
+    @app_commands.choices(
+        section=EDIT_SECTION_CHOICES, style=STYLE_CHOICE_LIST, back_style=STYLE_CHOICE_LIST
+    )
     @_admin
     async def embed_edit_all(
         self,
@@ -509,6 +515,7 @@ class EmbedMenus(commands.Cog):
         emoji: str | None = None,
         style: str | None = None,
         back_label: str | None = None,
+        back_style: str | None = None,
         price: str | None = None,
         ram: str | None = None,
         cpu: str | None = None,
@@ -534,6 +541,7 @@ class EmbedMenus(commands.Cog):
                 "emoji": emoji,
                 "style": style,
                 "back_label": back_label,
+                "back_style": back_style,
                 "price": price,
                 "ram": ram,
                 "cpu": cpu,
@@ -576,7 +584,7 @@ class EmbedMenus(commands.Cog):
             if key == "button":
                 reject(
                     {"option": option, "machine": machine},
-                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label"},
+                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label", "back_style"},
                     "a main button",
                 )
                 if not button:
@@ -593,6 +601,7 @@ class EmbedMenus(commands.Cog):
                     ("color", "level2_color"),
                     ("footer", "level2_footer"),
                     ("back_label", "back_label"),
+                    ("back_style", "back_style"),
                 )
                 patch = {dest: fields[src] for src, dest in mapping if fields[src] is not None}
                 if not patch:
@@ -610,7 +619,7 @@ class EmbedMenus(commands.Cog):
             if key == "option":
                 reject(
                     {"machine": machine},
-                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label"},
+                    {"label", "emoji", "style", "title", "description", "color", "footer", "back_label", "back_style"},
                     "an option button",
                 )
                 if not button:
@@ -632,6 +641,7 @@ class EmbedMenus(commands.Cog):
                     ("color", "level3_color"),
                     ("footer", "level3_footer"),
                     ("back_label", "back_label"),
+                    ("back_style", "back_style"),
                 )
                 patch = {dest: fields[src] for src, dest in mapping if fields[src] is not None}
                 if not patch:
@@ -650,7 +660,7 @@ class EmbedMenus(commands.Cog):
                 reject(
                     {},
                     {
-                        "name", "price", "ram", "cpu", "storage", "ddos", "location",
+                        "title", "name", "price", "ram", "cpu", "storage", "ddos", "location",
                         "features", "description", "emoji", "style", "color",
                     },
                     "a machine/plan",
@@ -674,10 +684,13 @@ class EmbedMenus(commands.Cog):
                         "that option. Pick one from autocomplete."
                     )
                 mapping = (
-                    "name", "price", "ram", "cpu", "storage", "ddos", "location",
+                    "name", "title", "price", "ram", "cpu", "storage", "ddos", "location",
                     "features", "description", "emoji", "style", "color",
                 )
-                patch = {field: fields[field] for field in mapping if fields[field] is not None}
+                patch = {
+                    ("embed_title" if field == "title" else field): fields[field]
+                    for field in mapping if fields[field] is not None
+                }
                 if not patch:
                     raise EmbedError("Provide at least one field to change.")
                 updated = await embed_service.update_plan(
@@ -897,29 +910,31 @@ class EmbedMenus(commands.Cog):
     @app_commands.describe(
         embed="Embed name (autocomplete)",
         label="Text shown on the main button",
-        level2_title="Title of the private Level 2 embed",
-        level2_description="Level 2 description. Use \\n for a new line.",
+        level2_title="Optional Level 2 title. Leave empty for no title; use ## in description for a large heading.",
+        level2_description="Level 2 description. Use \\n for a new line. Supports ## headings.",
         emoji="Optional button emoji (Unicode or <:name:id>)",
         style="Button style (default: Primary)",
         level2_color="Level 2 color, or none. Default: main embed color.",
         level2_footer="Optional Level 2 footer text.",
         back_label="Label for the Back button inside Level 2 (default: Back)",
+        back_style="Level 2 Back color (default: Gray)",
     )
     @app_commands.autocomplete(embed=embed_name_autocomplete, level2_color=color_autocomplete)
-    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @app_commands.choices(style=STYLE_CHOICE_LIST, back_style=STYLE_CHOICE_LIST)
     @_admin
     async def button_add(
         self,
         interaction: discord.Interaction,
         embed: str,
         label: str,
-        level2_title: str,
         level2_description: str,
+        level2_title: str | None = None,
         emoji: str | None = None,
         style: str | None = None,
         level2_color: str | None = None,
         level2_footer: str | None = None,
         back_label: str | None = None,
+        back_style: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -935,13 +950,14 @@ class EmbedMenus(commands.Cog):
                 "level2_color": level2_color,
                 "level2_footer": level2_footer,
                 "back_label": back_label,
+                "back_style": back_style,
             })
             sync = await embed_publisher.sync_published_embed(self.bot, guild, current["id"])
             return ui.success(
                 "Button added",
                 f"Added button **{button['label']}** (ID {button['id']}) to **{current['name']}**. "
                 f"Add options with `/embed option add embed:{current['name']} button:{button['id']} "
-                f"label:... title:... description:...`.{_sync_note(sync, current['name'])}",
+                f"label:... description:... title:...`.{_sync_note(sync, current['name'])}",
             )
 
         await self._run(interaction, action)
@@ -953,16 +969,17 @@ class EmbedMenus(commands.Cog):
         label="New main button text",
         emoji="New emoji, or none to clear.",
         style="New button style",
-        level2_title="New Level 2 title",
+        level2_title="New Level 2 title, or none to clear it.",
         level2_description="New Level 2 description. Use \\n for a new line.",
         level2_color="New Level 2 color, or none to use the main color.",
         level2_footer="New Level 2 footer, or none to clear.",
         back_label="New Back button label",
+        back_style="Level 2 Back color",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete, button=button_autocomplete, level2_color=color_autocomplete
     )
-    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @app_commands.choices(style=STYLE_CHOICE_LIST, back_style=STYLE_CHOICE_LIST)
     @_admin
     async def button_edit(
         self,
@@ -977,6 +994,7 @@ class EmbedMenus(commands.Cog):
         level2_color: str | None = None,
         level2_footer: str | None = None,
         back_label: str | None = None,
+        back_style: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -996,6 +1014,7 @@ class EmbedMenus(commands.Cog):
                 ("level2_color", level2_color),
                 ("level2_footer", level2_footer),
                 ("back_label", back_label),
+                ("back_style", back_style),
             ):
                 if value is not None:
                     patch[field] = value
@@ -1046,18 +1065,19 @@ class EmbedMenus(commands.Cog):
         embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
         label="Text shown on the option button",
-        title="Title of the private Level 3 embed",
-        description="Level 3 description. Use \\n for a new line.",
+        title="Optional Level 3 title. Leave empty for no title; use ## in description for a large heading.",
+        description="Level 3 description. Use \\n for a new line. Supports ## headings.",
         emoji="Optional option button emoji",
         style="Option button style (default: Primary)",
         color="Level 3 color, or none. Default: main embed color.",
         footer="Optional Level 3 footer text.",
         back_label="Back button label for Level 3 and Level 4 (default: Back)",
+        back_style="Level 3/4 Back color (default: Gray)",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete, button=button_autocomplete, color=color_autocomplete
     )
-    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @app_commands.choices(style=STYLE_CHOICE_LIST, back_style=STYLE_CHOICE_LIST)
     @_admin
     async def option_add(
         self,
@@ -1065,13 +1085,14 @@ class EmbedMenus(commands.Cog):
         embed: str,
         button: str,
         label: str,
-        title: str,
         description: str,
+        title: str | None = None,
         emoji: str | None = None,
         style: str | None = None,
         color: str | None = None,
         footer: str | None = None,
         back_label: str | None = None,
+        back_style: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1090,6 +1111,7 @@ class EmbedMenus(commands.Cog):
                 "level3_color": color,
                 "level3_footer": footer,
                 "back_label": back_label,
+                "back_style": back_style,
             })
             return ui.success(
                 "Option added",
@@ -1110,11 +1132,12 @@ class EmbedMenus(commands.Cog):
         label="New option button text",
         emoji="New emoji, or none to clear.",
         style="New button style",
-        title="New Level 3 title",
+        title="New Level 3 title, or none to clear it.",
         description="New Level 3 description. Use \\n for a new line.",
         color="New Level 3 color, or none to use the main color.",
         footer="New Level 3 footer, or none to clear.",
         back_label="New Back button label",
+        back_style="New Back color",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1122,7 +1145,7 @@ class EmbedMenus(commands.Cog):
         option=option_autocomplete,
         color=color_autocomplete,
     )
-    @app_commands.choices(style=STYLE_CHOICE_LIST)
+    @app_commands.choices(style=STYLE_CHOICE_LIST, back_style=STYLE_CHOICE_LIST)
     @_admin
     async def option_edit(
         self,
@@ -1138,6 +1161,7 @@ class EmbedMenus(commands.Cog):
         color: str | None = None,
         footer: str | None = None,
         back_label: str | None = None,
+        back_style: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1160,6 +1184,7 @@ class EmbedMenus(commands.Cog):
                 ("level3_color", color),
                 ("level3_footer", footer),
                 ("back_label", back_label),
+                ("back_style", back_style),
             ):
                 if value is not None:
                     patch[field] = value
@@ -1236,6 +1261,7 @@ class EmbedMenus(commands.Cog):
         emoji="Optional button emoji",
         style="Button color (default: Green)",
         color="Details color: name or hex",
+        title="Optional details title. Leave empty to use the plan name; use none to hide it.",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1263,6 +1289,7 @@ class EmbedMenus(commands.Cog):
         emoji: str | None = None,
         style: str | None = None,
         color: str | None = None,
+        title: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1278,6 +1305,7 @@ class EmbedMenus(commands.Cog):
             plan = await embed_service.add_plan(
                 guild.id, current["id"], button_obj["id"], option_obj["id"], {
                     "name": name,
+                    "embed_title": title,
                     "price": price,
                     "ram": ram,
                     "cpu": cpu,
@@ -1320,6 +1348,7 @@ class EmbedMenus(commands.Cog):
         emoji="New emoji, or none to clear.",
         style="New button color",
         color="New details color, or none",
+        title="New details title, or none to hide it. Empty default uses the plan name.",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1349,6 +1378,7 @@ class EmbedMenus(commands.Cog):
         emoji: str | None = None,
         style: str | None = None,
         color: str | None = None,
+        title: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1367,6 +1397,7 @@ class EmbedMenus(commands.Cog):
             patch: dict = {}
             for field, value in (
                 ("name", name),
+                ("embed_title", title),
                 ("price", price),
                 ("ram", ram),
                 ("cpu", cpu),
@@ -1444,7 +1475,7 @@ class EmbedMenus(commands.Cog):
         embed="Embed name (autocomplete)",
         button="Main button (autocomplete)",
         option="Option button (autocomplete)",
-        name="Machine name (button and details title)",
+        name="Machine name (button text)",
         price="Optional price text, e.g. $9.99/mo",
         ram="RAM specification",
         cpu="CPU specification",
@@ -1456,6 +1487,7 @@ class EmbedMenus(commands.Cog):
         emoji="Optional button emoji",
         style="Button color (default: Green)",
         color="Details color: name or hex",
+        title="Optional details title. Leave empty to use the machine name; use none to hide it.",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1483,6 +1515,7 @@ class EmbedMenus(commands.Cog):
         emoji: str | None = None,
         style: str | None = None,
         color: str | None = None,
+        title: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1498,6 +1531,7 @@ class EmbedMenus(commands.Cog):
             machine = await embed_service.add_plan(
                 guild.id, current["id"], button_obj["id"], option_obj["id"], {
                     "name": name,
+                    "embed_title": title,
                     "price": price,
                     "ram": ram,
                     "cpu": cpu,
@@ -1541,6 +1575,7 @@ class EmbedMenus(commands.Cog):
         emoji="New emoji, or none to clear.",
         style="New button color",
         color="New details color, or none",
+        title="New details title, or none to hide it. Empty default uses the machine name.",
     )
     @app_commands.autocomplete(
         embed=embed_name_autocomplete,
@@ -1570,6 +1605,7 @@ class EmbedMenus(commands.Cog):
         emoji: str | None = None,
         style: str | None = None,
         color: str | None = None,
+        title: str | None = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -1591,6 +1627,7 @@ class EmbedMenus(commands.Cog):
             patch: dict = {}
             for field, value in (
                 ("name", name),
+                ("embed_title", title),
                 ("price", price),
                 ("ram", ram),
                 ("cpu", cpu),

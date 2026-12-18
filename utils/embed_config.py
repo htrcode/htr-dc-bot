@@ -125,6 +125,7 @@ DEFAULTS = {
     "OPTION_STYLE": 1,
     "PLAN_STYLE": 3,
     "BACK_LABEL": "Back",
+    "BACK_STYLE": 2,
 }
 
 PLAN_FIELD_NAMES = {

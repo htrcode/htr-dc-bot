@@ -48,8 +48,10 @@ def build_main_embed(embed: dict) -> discord.Embed:
     return result
 
 
-def build_private_embed(title: str, description: str, color: int | None, footer: str | None) -> discord.Embed:
-    result = discord.Embed(title=title, description=description, color=_color(color))
+def build_private_embed(
+    title: str | None, description: str, color: int | None, footer: str | None
+) -> discord.Embed:
+    result = discord.Embed(title=title or None, description=description, color=_color(color))
     if footer:
         result.set_footer(text=footer)
     return result
@@ -57,7 +59,7 @@ def build_private_embed(title: str, description: str, color: int | None, footer:
 
 def build_level2_embed(embed: dict, button: dict) -> discord.Embed:
     return build_private_embed(
-        button.get("level2_title") or "",
+        button.get("level2_title") or None,
         button.get("level2_description") or "",
         button.get("level2_color") if button.get("level2_color") is not None else embed.get("color"),
         button.get("level2_footer"),
@@ -66,7 +68,7 @@ def build_level2_embed(embed: dict, button: dict) -> discord.Embed:
 
 def build_level3_embed(embed: dict, option: dict) -> discord.Embed:
     return build_private_embed(
-        option.get("level3_title") or "",
+        option.get("level3_title") or None,
         option.get("level3_description") or "",
         option.get("level3_color") if option.get("level3_color") is not None else embed.get("color"),
         option.get("level3_footer"),
@@ -81,8 +83,14 @@ def build_plan_embed(
     selected_by: int | None = None,
     footer: str | None = None,
 ) -> discord.Embed:
+    if "embed_title" in plan:
+        raw_title = plan.get("embed_title")
+        if raw_title is None:
+            raw_title = plan.get("name")
+    else:
+        raw_title = plan.get("name")
     result = discord.Embed(
-        title=plan.get("name") or None,
+        title=raw_title or None,
         description=plan.get("description") or None,
         color=_color(plan.get("color") if plan.get("color") is not None else embed.get("color")),
     )
@@ -154,7 +162,7 @@ def build_level2_view(embed: dict, button: dict, options: list[dict], mode: str)
             button.get("back_label") or DEFAULTS["BACK_LABEL"],
             back_from_level2_id(mode, embed["id"], button["id"]),
             None,
-            discord.ButtonStyle.secondary.value,
+            button.get("back_style") or DEFAULTS["BACK_STYLE"],
         )
     )
     return _view(buttons)
@@ -175,7 +183,7 @@ def build_level3_view(embed: dict, button: dict, option: dict, plans: list[dict]
             option.get("back_label") or DEFAULTS["BACK_LABEL"],
             back_from_level3_id(mode, embed["id"], button["id"], option["id"]),
             None,
-            discord.ButtonStyle.secondary.value,
+            option.get("back_style") or DEFAULTS["BACK_STYLE"],
         )
     )
     return _view(buttons)
@@ -194,7 +202,7 @@ def build_level4_view(
         option.get("back_label") or DEFAULTS["BACK_LABEL"],
         back_from_level4_id(mode, embed["id"], button["id"], option["id"]),
         None,
-        discord.ButtonStyle.secondary.value,
+        option.get("back_style") or DEFAULTS["BACK_STYLE"],
     )
     buttons = [back]
     if ticket_channel_id:

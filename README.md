@@ -15,6 +15,9 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   private plan details with RAM, CPU, storage, DDoS, location, features,
   price and description
 - `/embed create`, `edit`, `delete`, `list`, `preview`, `publish`, `help`
+- Every embed title is optional: leave it empty, or clear it with `none` in edit
+  commands. Put `## Your heading` in the description for a large heading, since
+  Discord embed titles are small and do not support `##`.
 - `/embed-edit` — one command to change the main embed content, any main or
   option button name, a Level 2/3 embed, or machine/plan details. Pick the
   section, then fill only the fields for that section.
@@ -26,7 +29,8 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 - `/embed ticket set|clear` — optional fallback ticket channel per embed
 - Premium embed color names with autocomplete (midnight, sapphire, emerald,
   gold, crimson, violet, rose, platinum and more), plus any 6-digit hex code.
-  Button colors use Discord's four allowed styles: Blurple, Gray, Green, Red.
+  Every button, including Back buttons, uses Discord's four allowed styles: Blurple, Gray, Green, Red.
+  Link buttons keep Discord's fixed link style.
   Each machine/plan details card can set its own embed color.
 - Picking a plan sends its details to the user's newest open ticket channel
   (from the existing ticket system), or to the configured fallback channel.
