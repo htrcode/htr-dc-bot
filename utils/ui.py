@@ -27,6 +27,12 @@ BRAND_COLOR = discord.Color(BRAND_HEX)
 # "don't show one".
 BRAND_TAGLINE: str | None = None
 
+# Thin gray horizontal line shown in every embed card. Normal embeds have
+# no native separator component, so a line of box-drawing characters in
+# subtext gives the same subtle divider as the reference cards.
+DIVIDER = "-# " + "─" * 30
+EMBED_TOTAL_LIMIT = 6000
+
 
 def set_tagline(text: str | None) -> None:
     global BRAND_TAGLINE
@@ -49,6 +55,54 @@ def clamp(text: str | None, limit: int) -> str | None:
     return text[: limit - 1].rstrip() + "…"
 
 
+def _used_chars(embed: discord.Embed) -> int:
+    """Characters already used outside the description (Discord's 6000 total)."""
+    used = len(embed.title or "")
+    author = getattr(embed, "author", None)
+    if author is not None:
+        used += len(getattr(author, "name", None) or "")
+    footer = getattr(embed, "footer", None)
+    if footer is not None:
+        used += len(getattr(footer, "text", None) or "")
+    for field in embed.fields or []:
+        used += len(field.name or "") + len(field.value or "")
+    return used
+
+
+def _fit_description(embed: discord.Embed, text: str) -> str | None:
+    """Clamps the description so the whole embed stays within Discord's total."""
+    limit = min(4096, max(0, EMBED_TOTAL_LIMIT - _used_chars(embed)))
+    return clamp(text, limit) or None
+
+
+def decorate_embed(embed: discord.Embed) -> discord.Embed:
+    """Adds divider lines under the header and at the bottom of the body."""
+    body = (embed.description or "").strip("\n")
+    has_header = bool(embed.title or (getattr(getattr(embed, "author", None), "name", None)))
+    lines: list[str] = []
+    if has_header:
+        lines.append(DIVIDER)
+    if body:
+        lines.append(body)
+        lines.append(DIVIDER)
+    if lines:
+        embed.description = _fit_description(embed, "\n".join(lines))
+    fields = list(embed.fields)
+    if fields:
+        last = fields[-1]
+        value = last.value or ""
+        if value:
+            combined = f"{value}\n{DIVIDER}"
+            if len(combined) <= 1024 and _used_chars(embed) - len(value) + len(combined) <= EMBED_TOTAL_LIMIT:
+                embed.set_field_at(
+                    len(fields) - 1,
+                    name=last.name,
+                    value=combined,
+                    inline=last.inline,
+                )
+    return embed
+
+
 def build_embed(
     *,
     title: str | None = None,
@@ -61,10 +115,10 @@ def build_embed(
     image_url: str | None = None,
     thumbnail_url: str | None = None,
 ) -> discord.Embed:
-    """Builds a normal Discord embed with the brand tagline and color."""
+    """Builds a normal Discord embed with the brand tagline, dividers and color."""
     embed = discord.Embed(
         title=clamp(title, 256) or None,
-        description=clamp(with_tagline(description or ""), 4096) or None,
+        description=None,
         color=color if color is not None else BRAND_COLOR,
     )
     if author_name:
@@ -78,6 +132,18 @@ def build_embed(
         embed.set_image(url=image_url)
     if thumbnail_url:
         embed.set_thumbnail(url=thumbnail_url)
+
+    lines: list[str] = []
+    if BRAND_TAGLINE:
+        lines.append(f"-# {BRAND_TAGLINE}")
+    if embed.title or author_name or BRAND_TAGLINE:
+        lines.append(DIVIDER)
+    body = description or ""
+    if body:
+        lines.append(body)
+        lines.append(DIVIDER)
+    if lines:
+        embed.description = _fit_description(embed, "\n".join(lines))
     return embed
 
 

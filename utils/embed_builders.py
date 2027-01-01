@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import discord
 
+from utils import ui
 from utils.embed_config import (
     DEFAULTS,
     PLAN_FIELD_NAMES,
@@ -45,7 +46,7 @@ def build_main_embed(embed: dict) -> discord.Embed:
         result.set_thumbnail(url=embed["thumbnail"])
     if embed.get("image"):
         result.set_image(url=embed["image"])
-    return result
+    return ui.decorate_embed(result)
 
 
 def build_private_embed(
@@ -54,7 +55,7 @@ def build_private_embed(
     result = discord.Embed(title=title or None, description=description, color=_color(color))
     if footer:
         result.set_footer(text=footer)
-    return result
+    return ui.decorate_embed(result)
 
 
 def build_level2_embed(embed: dict, button: dict) -> discord.Embed:
@@ -108,7 +109,7 @@ def build_plan_embed(
     result.add_field(name=PLAN_FIELD_NAMES["ticket"], value=ticket_text, inline=False)
     if footer:
         result.set_footer(text=footer)
-    return result
+    return ui.decorate_embed(result)
 
 
 def _style(value: object) -> discord.ButtonStyle:
