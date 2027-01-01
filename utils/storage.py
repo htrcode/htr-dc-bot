@@ -68,6 +68,8 @@ def _default_guild() -> dict[str, Any]:
         "welcome_footer_text": None,
         "welcome_footer_icon": None,
         "welcome_links": [],   # list[[label, url]], max 5 — website/ticket/support/etc.
+        "autoresponder_channels": [],  # list[int]: channels where keyword auto-replies are allowed
+        "autoresponder_rules": [],     # list[dict]: keyword, response, mode (contains | exact)
         "embeds": {},              # name -> configurable multi-level embed menu
         "embed_counter": 0,
         "embed_button_counter": 0,
@@ -201,7 +203,8 @@ async def mutate_guild_state(guild_id: int, mutator: Callable[[dict[str, Any]], 
         data = await _load()
         gid = str(guild_id)
         current = _default_guild()
-        current.update(data["guilds"].get(gid, {}))
+        # Deep-copy saved data so a mutator that raises cannot change the live cache.
+        current.update(copy.deepcopy(data["guilds"].get(gid, {})))
         result = mutator(current)
         data["guilds"][gid] = current
         await _save()
@@ -616,6 +619,98 @@ async def list_ticket_types(guild_id: int) -> list[dict[str, Any]]:
         if not g:
             return []
         return list(g.get("ticket_types", []))
+
+
+# ---------------------------------------------------------- auto-responder
+
+async def list_autoresponders(guild_id: int) -> list[dict[str, Any]]:
+    async with _lock:
+        data = await _load()
+        g = data["guilds"].get(str(guild_id))
+        if not g:
+            return []
+        return [dict(rule) for rule in g.get("autoresponder_rules", [])]
+
+
+async def add_autoresponder(guild_id: int, keyword: str, response: str, mode: str) -> bool:
+    """Returns False if a rule with that keyword (any case) already exists."""
+    async with _lock:
+        data = await _load()
+        gid = str(guild_id)
+        g = data["guilds"].setdefault(gid, _default_guild())
+        rules = g.setdefault("autoresponder_rules", [])
+        if any(str(r.get("keyword", "")).casefold() == keyword.casefold() for r in rules):
+            return False
+        rules.append({"keyword": keyword, "response": response, "mode": mode})
+        await _save()
+        return True
+
+
+async def update_autoresponder(guild_id: int, match_keyword: str, **fields: Any) -> bool:
+    """Merges `fields` into the rule that matches `match_keyword` (any case)."""
+    async with _lock:
+        data = await _load()
+        g = data["guilds"].get(str(guild_id))
+        if not g:
+            return False
+        for rule in g.get("autoresponder_rules", []):
+            if str(rule.get("keyword", "")).casefold() == match_keyword.casefold():
+                rule.update(fields)
+                await _save()
+                return True
+        return False
+
+
+async def remove_autoresponder(guild_id: int, keyword: str) -> bool:
+    async with _lock:
+        data = await _load()
+        g = data["guilds"].get(str(guild_id))
+        if not g:
+            return False
+        rules = g.get("autoresponder_rules", [])
+        before = len(rules)
+        g["autoresponder_rules"] = [
+            r for r in rules if str(r.get("keyword", "")).casefold() != keyword.casefold()
+        ]
+        if len(g["autoresponder_rules"]) == before:
+            return False
+        await _save()
+        return True
+
+
+async def get_autoresponder_channels(guild_id: int) -> list[int]:
+    async with _lock:
+        data = await _load()
+        g = data["guilds"].get(str(guild_id))
+        if not g:
+            return []
+        result: list[int] = []
+        for value in g.get("autoresponder_channels", []):
+            try:
+                channel_id = int(value)
+            except (TypeError, ValueError):
+                continue
+            if channel_id not in result:
+                result.append(channel_id)
+        return result
+
+
+async def set_autoresponder_channels(guild_id: int, channel_ids: list[int]) -> list[int]:
+    async with _lock:
+        data = await _load()
+        gid = str(guild_id)
+        g = data["guilds"].setdefault(gid, _default_guild())
+        cleaned: list[int] = []
+        for value in channel_ids:
+            try:
+                channel_id = int(value)
+            except (TypeError, ValueError):
+                continue
+            if channel_id not in cleaned:
+                cleaned.append(channel_id)
+        g["autoresponder_channels"] = cleaned
+        await _save()
+        return list(cleaned)
 
 
 # ---------------------------------------------------------- giveaways

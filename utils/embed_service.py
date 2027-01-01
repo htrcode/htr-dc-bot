@@ -1062,3 +1062,421 @@ async def apply_discount(
         }
 
     return await storage.mutate_guild_state(guild_id, mutate)
+
+
+# ------------------------------------------------------------------ in-place full edit
+
+def _is_money(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _match_lines_to_existing(
+    lines: list[dict], existing: list[dict]
+) -> list[tuple[dict, dict | None]]:
+    """Pair submitted lines with existing items.
+
+    An unchanged label keeps its old item. A renamed line reuses an unmatched item
+    at the same position, so options and plans stay attached. Extra lines are new,
+    and unmatched items are removed.
+    """
+    remaining = list(existing)
+    matched: dict[int, dict] = {}
+    for index, line in enumerate(lines):
+        wanted = str(line.get("label") or "").strip().casefold()
+        for item in remaining:
+            if str(item.get("label") or "").strip().casefold() == wanted:
+                matched[index] = item
+                remaining.remove(item)
+                break
+    for index in range(len(lines)):
+        if index in matched:
+            continue
+        if not remaining:
+            break
+        matched[index] = remaining.pop(0)
+    return [(line, matched.get(index)) for index, line in enumerate(lines)]
+
+
+def _apply_categories(g: dict, embed: dict, categories: list[dict], timestamp: str) -> None:
+    existing = list(embed.get("buttons", []))
+    pairs = _match_lines_to_existing(categories, existing)
+    if not pairs:
+        raise EmbedError("Add at least one category. Categories become the main buttons.")
+    result: list[dict] = []
+    seen: set[str] = set()
+    for line, original in pairs:
+        label = normalize_line(
+            line.get("label"), field="Category name", max_len=LIMITS["BUTTON_LABEL"]
+        )
+        key = label.casefold()
+        if key in seen:
+            raise EmbedError(
+                f'Category "{label}" appears more than once. Give each category a different name.'
+            )
+        seen.add(key)
+        description = normalize_paragraph(
+            line.get("description") or "",
+            field=f'Category "{label}" Level 2 description',
+            max_len=LIMITS["LEVEL_DESCRIPTION"],
+        )
+        if original is not None:
+            candidate = copy.deepcopy(original)
+            candidate["label"] = label
+            candidate["level2_description"] = description
+            value = _validated_button(
+                candidate, original.get("back_label") or DEFAULTS["BACK_LABEL"]
+            )
+            original["label"] = value["label"]
+            original["level2_description"] = value["level2_description"]
+            original["updated_at"] = timestamp
+            item = original
+        else:
+            value = _validated_button(
+                {
+                    "label": label,
+                    "emoji": None,
+                    "style": DEFAULTS["MAIN_STYLE"],
+                    "level2_title": None,
+                    "level2_description": description,
+                    "level2_color": None,
+                    "level2_footer": None,
+                    "back_label": DEFAULTS["BACK_LABEL"],
+                    "back_style": DEFAULTS["BACK_STYLE"],
+                },
+                DEFAULTS["BACK_LABEL"],
+            )
+            g["embed_button_counter"] = int(g.get("embed_button_counter", 0)) + 1
+            item = {
+                "id": g["embed_button_counter"],
+                "position": len(result) + 1,
+                **value,
+                "options": [],
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
+        item["position"] = len(result) + 1
+        result.append(item)
+    embed["buttons"] = result
+
+
+def _apply_locations(g: dict, embed: dict, locations: list[dict], timestamp: str) -> None:
+    if not locations:
+        raise EmbedError("Add at least one location. Locations become the location buttons.")
+    for button in embed.get("buttons", []):
+        existing = list(button.get("options", []))
+        pairs = _match_lines_to_existing(locations, existing)
+        result: list[dict] = []
+        seen: set[str] = set()
+        for line, original in pairs:
+            label = normalize_line(
+                line.get("label"), field="Location name", max_len=LIMITS["BUTTON_LABEL"]
+            )
+            key = label.casefold()
+            if key in seen:
+                raise EmbedError(
+                    f'Location "{label}" appears more than once. Give each location a different name.'
+                )
+            seen.add(key)
+            description = normalize_paragraph(
+                line.get("description") or "",
+                field=f'Location "{label}" Level 3 description',
+                max_len=LIMITS["LEVEL_DESCRIPTION"],
+            )
+            if original is not None:
+                old_label = str(original.get("label") or "")
+                candidate = copy.deepcopy(original)
+                candidate["label"] = label
+                candidate["level3_description"] = description
+                value = _validated_option(
+                    candidate, original.get("back_label") or DEFAULTS["BACK_LABEL"]
+                )
+                original["label"] = value["label"]
+                original["level3_description"] = value["level3_description"]
+                if old_label.strip().casefold() != label.casefold():
+                    for plan in original.get("plans", []):
+                        if str(plan.get("location") or "").strip().casefold() == old_label.strip().casefold():
+                            plan["location"] = label
+                original["updated_at"] = timestamp
+                item = original
+            else:
+                value = _validated_option(
+                    {
+                        "label": label,
+                        "emoji": None,
+                        "style": DEFAULTS["OPTION_STYLE"],
+                        "level3_title": None,
+                        "level3_description": description,
+                        "level3_color": None,
+                        "level3_footer": None,
+                        "back_label": DEFAULTS["BACK_LABEL"],
+                        "back_style": DEFAULTS["BACK_STYLE"],
+                    },
+                    DEFAULTS["BACK_LABEL"],
+                )
+                g["embed_option_counter"] = int(g.get("embed_option_counter", 0)) + 1
+                item = {
+                    "id": g["embed_option_counter"],
+                    "position": len(result) + 1,
+                    **value,
+                    "plans": [],
+                    "created_at": timestamp,
+                    "updated_at": timestamp,
+                }
+            item["position"] = len(result) + 1
+            result.append(item)
+        button["options"] = result
+        button["updated_at"] = timestamp
+
+
+def _apply_machines(g: dict, embed: dict, machines: list[dict], timestamp: str) -> None:
+    if not machines:
+        raise EmbedError(
+            "Enter at least one machine line. To remove one machine, delete its line."
+        )
+    buttons = embed.get("buttons", [])
+    all_locations: list[str] = []
+    seen_locations: set[str] = set()
+    for button in buttons:
+        for option in button.get("options", []):
+            label = str(option.get("label") or "")
+            key = label.casefold()
+            if key not in seen_locations:
+                seen_locations.add(key)
+                all_locations.append(label)
+
+    def resolve_buttons(raw_tokens: object) -> list[dict]:
+        tokens = [str(token).strip() for token in (raw_tokens or ["all"]) if str(token).strip()]
+        if not tokens or any(token.lower() in ("all", "*") for token in tokens):
+            return list(buttons)
+        by_name = {str(item.get("label") or "").strip().casefold(): item for item in buttons}
+        resolved: list[dict] = []
+        seen: set[int] = set()
+        for token in tokens:
+            item = by_name.get(token.casefold())
+            if item is None:
+                available = ", ".join(str(entry.get("label")) for entry in buttons)
+                raise EmbedError(
+                    f'Unknown category "{token}" in the machine edit. Available categories: {available}.'
+                )
+            if item["id"] not in seen:
+                seen.add(item["id"])
+                resolved.append(item)
+        return resolved
+
+    def resolve_locations(raw_tokens: object) -> list[str]:
+        tokens = [str(token).strip() for token in (raw_tokens or ["all"]) if str(token).strip()]
+        if not tokens or any(token.lower() in ("all", "*") for token in tokens):
+            return list(all_locations)
+        by_name = {label.casefold(): label for label in all_locations}
+        resolved: list[str] = []
+        seen: set[str] = set()
+        for token in tokens:
+            label = by_name.get(token.casefold())
+            if label is None:
+                available = ", ".join(all_locations)
+                raise EmbedError(
+                    f'Unknown location "{token}" in the machine edit. Available locations: {available}.'
+                )
+            key = label.casefold()
+            if key not in seen:
+                seen.add(key)
+                resolved.append(label)
+        return resolved
+
+    desired: dict[tuple[int, int], list[dict]] = {}
+    seen_names: dict[tuple[int, int], set[str]] = {}
+    for index, raw in enumerate(machines, 1):
+        name = normalize_line(
+            raw.get("name"), field=f"Machine line {index} CPU/machine name", max_len=LIMITS["PLAN_NAME"]
+        )
+        usd_cents = raw.get("usd_cents")
+        inr_paise = raw.get("inr_paise")
+        if not _is_money(usd_cents) or not _is_money(inr_paise):
+            raise EmbedError(f"Machine line {index} needs valid USD and INR prices.")
+        targets_buttons = resolve_buttons(raw.get("categories"))
+        targets_locations = resolve_locations(raw.get("locations"))
+        for button in targets_buttons:
+            for location_label in targets_locations:
+                option = next(
+                    (
+                        item for item in button.get("options", [])
+                        if str(item.get("label") or "").strip().casefold() == location_label.strip().casefold()
+                    ),
+                    None,
+                )
+                if option is None:
+                    raise EmbedError(
+                        f'Category "{button.get("label")}" has no location "{location_label}" '
+                        f"for machine line {index}."
+                    )
+                target_key = (button["id"], option["id"])
+                names = seen_names.setdefault(target_key, set())
+                if name.casefold() in names:
+                    raise EmbedError(
+                        f'Machine "{name}" is listed more than once under '
+                        f'**{button.get("label")} / {location_label}**. Remove the duplicate line.'
+                    )
+                names.add(name.casefold())
+                desired.setdefault(target_key, []).append({
+                    "name": name,
+                    "usd_cents": usd_cents,
+                    "inr_paise": inr_paise,
+                    "ram": raw.get("ram"),
+                    "storage": raw.get("storage"),
+                    "ddos": raw.get("ddos"),
+                    "features": raw.get("features"),
+                })
+
+    for button in buttons:
+        for option in button.get("options", []):
+            target_key = (button["id"], option["id"])
+            wanted = desired.get(target_key, [])
+            existing = list(option.get("plans", []))
+            editable = [
+                plan for plan in existing
+                if _is_money(plan.get("price_usd_cents")) and _is_money(plan.get("price_inr_paise"))
+            ]
+            manual = [
+                plan for plan in existing
+                if not (_is_money(plan.get("price_usd_cents")) and _is_money(plan.get("price_inr_paise")))
+            ]
+            unused = list(editable)
+            rebuilt: list[dict] = []
+            for spec in wanted:
+                match_plan = next(
+                    (
+                        plan for plan in unused
+                        if str(plan.get("name") or "").strip().casefold() == spec["name"].casefold()
+                    ),
+                    None,
+                )
+                if match_plan is not None:
+                    unused.remove(match_plan)
+                    raw_percent = match_plan.get("discount_percent") or "0"
+                    try:
+                        percent = normalize_percent(raw_percent)
+                    except EmbedError:
+                        percent = "0"
+                    candidate = copy.deepcopy(match_plan)
+                    candidate.update({
+                        "name": spec["name"],
+                        "ram": spec["ram"],
+                        "storage": spec["storage"],
+                        "ddos": spec["ddos"],
+                        "features": spec["features"],
+                        "price_usd_cents": spec["usd_cents"],
+                        "price_inr_paise": spec["inr_paise"],
+                        "discount_percent": percent,
+                        "price": plan_price_text(spec["usd_cents"], spec["inr_paise"], percent),
+                    })
+                    if candidate.get("cpu") in (None, match_plan.get("name")):
+                        candidate["cpu"] = spec["name"]
+                    value = _validated_plan(candidate, embed.get("footer"))
+                    for field, field_value in value.items():
+                        match_plan[field] = field_value
+                    match_plan["price_usd_cents"] = spec["usd_cents"]
+                    match_plan["price_inr_paise"] = spec["inr_paise"]
+                    match_plan["discount_percent"] = percent
+                    match_plan["updated_at"] = timestamp
+                    rebuilt.append(match_plan)
+                else:
+                    if len(rebuilt) >= LIMITS["MAX_PLANS_PER_OPTION"]:
+                        raise EmbedError(
+                            f'**{button.get("label")} / {option.get("label")}** has more than '
+                            f'{LIMITS["MAX_PLANS_PER_OPTION"]} machine buttons. Reduce the machine lines.'
+                        )
+                    merged = {
+                        "name": spec["name"],
+                        "embed_title": None,
+                        "price": plan_price_text(spec["usd_cents"], spec["inr_paise"], "0"),
+                        "ram": spec["ram"],
+                        "cpu": spec["name"],
+                        "storage": spec["storage"],
+                        "ddos": spec["ddos"],
+                        "location": option.get("label"),
+                        "features": spec["features"],
+                        "description": None,
+                        "emoji": None,
+                        "style": DEFAULTS["PLAN_STYLE"],
+                        "color": None,
+                    }
+                    value = _validated_plan(merged, embed.get("footer"))
+                    g["embed_plan_counter"] = int(g.get("embed_plan_counter", 0)) + 1
+                    rebuilt.append({
+                        "id": g["embed_plan_counter"],
+                        "position": len(rebuilt) + 1,
+                        **value,
+                        "price_usd_cents": spec["usd_cents"],
+                        "price_inr_paise": spec["inr_paise"],
+                        "discount_percent": "0",
+                        "created_at": timestamp,
+                        "updated_at": timestamp,
+                    })
+            combined = rebuilt + manual
+            if len(combined) > LIMITS["MAX_PLANS_PER_OPTION"]:
+                raise EmbedError(
+                    f'**{button.get("label")} / {option.get("label")}** has more than '
+                    f'{LIMITS["MAX_PLANS_PER_OPTION"]} machine buttons. Reduce the machine lines.'
+                )
+            for position, plan in enumerate(combined, 1):
+                plan["position"] = position
+            option["plans"] = combined
+            option["updated_at"] = timestamp
+            button["updated_at"] = timestamp
+
+
+async def apply_edit(
+    guild_id: int,
+    embed_id: object,
+    *,
+    main: dict | None = None,
+    categories: list[dict] | None = None,
+    locations: list[dict] | None = None,
+    machines: list[dict] | None = None,
+) -> dict:
+    """Save only the edited parts of an existing embed in one atomic change.
+
+    Items not included in the changed sections keep their IDs, options, plans,
+    colors, emojis and other custom fields.
+    """
+    def mutate(g: dict) -> dict:
+        embed = _require_embed_for_update(g, embed_id)
+        timestamp = _now()
+        if main is not None:
+            candidate = copy.deepcopy(embed)
+            if "title" in main:
+                candidate["title"] = normalize_optional_line(
+                    main.get("title"), field="Main embed title", max_len=LIMITS["EMBED_TITLE"]
+                )
+            if "description" in main:
+                candidate["description"] = normalize_paragraph(
+                    main.get("description"),
+                    field="Main embed description",
+                    max_len=LIMITS["EMBED_DESCRIPTION"],
+                )
+            if "footer" in main:
+                candidate["footer"] = normalize_optional_paragraph(
+                    main.get("footer"), field="Main embed footer", max_len=LIMITS["EMBED_FOOTER"]
+                )
+            if "color" in main:
+                candidate["color"] = parse_color(main.get("color"), field="Main embed color")
+            assert_embed_total(
+                candidate.get("title") or "",
+                candidate.get("description") or "",
+                candidate.get("footer") or "",
+                label="Main embed",
+            )
+            for key in ("title", "description", "footer", "color"):
+                if key in main:
+                    embed[key] = candidate.get(key)
+            embed["updated_at"] = timestamp
+        if categories is not None:
+            _apply_categories(g, embed, categories, timestamp)
+        if locations is not None:
+            _apply_locations(g, embed, locations, timestamp)
+        if machines is not None:
+            _apply_machines(g, embed, machines, timestamp)
+        embed["updated_at"] = timestamp
+        return embed
+
+    return await storage.mutate_guild_state(guild_id, mutate)

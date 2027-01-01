@@ -14,6 +14,7 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   - Categories: one per line, `Name | Level 2 description`.
   - Locations: one per line, `Name | Level 3 description`.
   - Machines: one per line, `Category | Locations | CPU name | USD | INR | RAM | Storage | DDoS | Features`. Use `all` for Category or Locations, commas for several names, and `-` for an empty optional column.
+- **Edit a saved menu:** `/embed-manage edit embed:<name>` opens a private edit card for a menu you already built. Pick only the part you want to change: **Main embed** (title, description, footer, color), **Categories** (main button names and Level 2 messages), **Locations** (location buttons and Level 3 messages) or **Machines & prices** (CPU/plan names, USD and INR prices, RAM, storage, DDoS, features). Every popup opens with the current saved text. Click **Save changes** to update the saved menu in place, without rebuilding it from the start. Unchanged sections, colors, emojis, custom fields and active discounts are kept, and the published message updates in place. Menus are saved in `data/store.json` as soon as `/embed-manage build` finishes, so they are ready to edit later, even after a bot restart.
 - **Discounts:** `/embed-manage discount embed:<name> percent:<0-100> [category] [location] [cpu]` applies a discount to matching plans and recalculates both USD and INR prices in every targeted Level 4 plan card. Leave a filter empty for all, or use commas for several names/IDs. `percent:0` removes the discount. A new percent always recalculates from the base prices, so discounts never stack. Plans with manually typed price text are skipped.
 - `/embed` command group for administrator-built multi-level menus:
   public main embed → private Level 2 buttons → private Level 3 plans →
@@ -57,6 +58,13 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   dropdown panels cog. Bot-wide (not per-server), takes effect
   immediately, and persists across restarts. Run it with no text to
   clear it.
+
+**Keyword auto-responder** (`cogs/autoresponder.py`)
+- `/autorespond add keyword response [mode]` — when a member writes the keyword in a selected channel, the bot replies with the response text. Example: keyword `fpanel`, response `https://your-freepanel-link.example`. Mode is `contains` (keyword anywhere in the message, default) or `exact` (whole message equals the keyword). Matching ignores upper/lower case. If several keywords match, the longest keyword wins.
+- `/autorespond edit keyword [new_keyword] [response] [mode]`, `/autorespond remove keyword`, `/autorespond list`
+- `/autorespond channels` — opens a private picker to select the text channels where auto-replies are allowed. No other channel gets an auto-reply. Up to 25 channels.
+- Response text can include `{user}` (mention), `{username}`, `{channel}` (mention), `{server}`, and `\n` for a new line. Bots are ignored. The reply is a Discord reply to the member's message, so it mentions the author but never `@everyone` or roles.
+- This feature reads normal chat messages, so **Message Content Intent** must be enabled in the Discord Developer Portal (Bot page). See section 1 below.
 
 **Welcome messages** (`cogs/welcome.py`)
 - `/welcome-setup channel [ping]` — pick the channel new members get greeted
@@ -222,7 +230,9 @@ ephemeral message instead of a stack trace or a silent failure.
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
 2. **Bot** tab → **Reset Token** → copy it. This goes in `.env` as `BOT_TOKEN`, never share it.
 3. On the same **Bot** page, enable **Server Members Intent** (required — the
-   bot uses it to reliably resolve members for kick/ban/timeout/tickets).
+   bot uses it to reliably resolve members for kick/ban/timeout/tickets) and
+   **Message Content Intent** (required — the bot reads chat messages for the
+   `/autorespond` keyword replies).
 4. **OAuth2 → URL Generator**: scopes `bot` + `applications.commands`.
    Under bot permissions tick at least: Kick Members, Ban Members,
    Moderate Members, Manage Channels, Manage Messages, Manage Nicknames,
@@ -327,6 +337,7 @@ cogs/tickets.py         ticket panel, modal, claim/close, transcripts
 cogs/reviews.py          review submission cards + stats
 cogs/panels.py           configurable select-menu panels
 cogs/embed.py            configurable multi-level embed and button menus
+cogs/autoresponder.py    keyword auto-replies limited to selected channels
 utils/embed_config.py    embed validation, limits and persistent custom IDs
 utils/embed_service.py   embed/button/option/plan CRUD in data/store.json
 utils/embed_builders.py  menu embeds and button views

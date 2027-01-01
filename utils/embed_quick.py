@@ -216,6 +216,93 @@ def serialize_location_lines(locations: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _is_money(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def saved_machine_lines(embed: dict) -> list[dict]:
+    """Turn a saved embed's plans (with USD/INR base prices) back into machine lines.
+
+    Identical plans are grouped across categories/locations so the edit popup stays short.
+    Plans with manually typed prices are left out; the edit save preserves them.
+    """
+    buttons = embed.get("buttons", [])
+    category_order = [str(button.get("label") or "") for button in buttons]
+    location_order: list[str] = []
+    seen_locations: set[str] = set()
+    for button in buttons:
+        for option in button.get("options", []):
+            label = str(option.get("label") or "")
+            key = label.casefold()
+            if key not in seen_locations:
+                seen_locations.add(key)
+                location_order.append(label)
+
+    groups: dict[tuple, dict[tuple[str, str], tuple[str, str, dict]]] = {}
+    group_order: list[tuple] = []
+    for button in buttons:
+        category = str(button.get("label") or "")
+        for option in button.get("options", []):
+            location = str(option.get("label") or "")
+            for plan in option.get("plans", []):
+                usd_cents = plan.get("price_usd_cents")
+                inr_paise = plan.get("price_inr_paise")
+                if not _is_money(usd_cents) or not _is_money(inr_paise):
+                    continue
+                spec = {
+                    "name": str(plan.get("name") or ""),
+                    "usd_cents": usd_cents,
+                    "inr_paise": inr_paise,
+                    "ram": plan.get("ram"),
+                    "storage": plan.get("storage"),
+                    "ddos": plan.get("ddos"),
+                    "features": plan.get("features"),
+                }
+                key = (
+                    spec["name"], spec["usd_cents"], spec["inr_paise"], spec["ram"],
+                    spec["storage"], spec["ddos"], spec["features"],
+                )
+                if key not in groups:
+                    groups[key] = {}
+                    group_order.append(key)
+                groups[key][(category.casefold(), location.casefold())] = (category, location, spec)
+
+    lines: list[dict] = []
+    for key in group_order:
+        entries = groups[key]
+        by_category: dict[str, list[str]] = {}
+        for category, location, _spec in entries.values():
+            bucket = by_category.setdefault(category, [])
+            if location not in bucket:
+                bucket.append(location)
+        categories = [label for label in category_order if label in by_category]
+        location_sets: dict[tuple[str, ...], list[str]] = {}
+        set_order: list[tuple[str, ...]] = []
+        for category in categories:
+            present = set(by_category[category])
+            ordered = tuple(label for label in location_order if label in present)
+            if ordered not in location_sets:
+                location_sets[ordered] = []
+                set_order.append(ordered)
+            location_sets[ordered].append(category)
+        spec = next(iter(entries.values()))[2]
+        for ordered_locations in set_order:
+            group_categories = location_sets[ordered_locations]
+            all_categories = (
+                len(group_categories) == len(category_order) and set(group_categories) == set(category_order)
+            )
+            all_locations = (
+                len(ordered_locations) == len(location_order)
+                and set(ordered_locations) == set(location_order)
+            )
+            lines.append({
+                "categories": ["all"] if all_categories else list(group_categories),
+                "locations": ["all"] if all_locations else list(ordered_locations),
+                **spec,
+            })
+    return lines
+
+
 def serialize_machine_lines(machines: list[dict]) -> str:
     lines: list[str] = []
     for machine in machines:

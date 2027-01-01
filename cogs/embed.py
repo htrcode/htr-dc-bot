@@ -30,7 +30,7 @@ EDIT_SECTION_CHOICES = [
 ]
 
 HELP_TEXT = "\n".join([
-    "**One-command full menu:** `/embed-manage build` opens a private wizard for categories (main buttons), locations (Level 2 buttons) and machines/CPUs (Level 3 buttons) with USD and INR prices. It builds everything in one save. `/embed-manage discount embed:... percent:...` applies or removes a discount on selected categories, locations or CPU names and updates both USD and INR prices.",
+    "**One-command full menu:** `/embed-manage build` opens a private wizard for categories (main buttons), locations (Level 2 buttons) and machines/CPUs (Level 3 buttons) with USD and INR prices. It builds everything in one save. The menu is saved in the database, so `/embed-manage edit embed:...` can open it again and change only the parts you pick: main message, categories, locations or machines and prices. `/embed-manage discount embed:... percent:...` applies or removes a discount on selected categories, locations or CPU names and updates both USD and INR prices.",
     "",
     "**Interactive embed builder — quick workflow**",
     "1. `/embed create name description title color` — make the public main embed. Title is optional.",

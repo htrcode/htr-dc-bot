@@ -18,11 +18,13 @@ logging.basicConfig(
 )
 log = logging.getLogger("bot")
 
-# Message Content intent is intentionally NOT requested — this bot is
-# 100% slash-command driven, so it isn't needed and stays disabled to
-# avoid an extra privileged-intent toggle in the dev portal.
+# Message Content is required for the /autorespond keyword replies,
+# because the bot must read normal chat messages. Enable "Message
+# Content Intent" in the Discord Developer Portal -> Bot page, or the
+# bot will fail to log in with PrivilegedIntentsRequired.
 intents = discord.Intents.default()
 intents.members = True  # required for kick/ban/timeout to resolve Member objects reliably
+intents.message_content = True  # required for /autorespond keyword matching
 
 INITIAL_EXTENSIONS = (
     "cogs.moderation",
@@ -37,6 +39,7 @@ INITIAL_EXTENSIONS = (
     "cogs.polls",
     "cogs.broadcast",
     "cogs.welcome",
+    "cogs.autoresponder",
 )
 
 # The bot's "Watching ..." status cycles through these, one at a time,
@@ -182,9 +185,9 @@ def main() -> None:
         log.critical("Login failed — check that BOT_TOKEN in your .env is correct and hasn't been reset.")
     except discord.PrivilegedIntentsRequired:
         log.critical(
-            "The bot needs the 'Server Members Intent' enabled. Go to the "
+            "The bot needs the 'Server Members Intent' and 'Message Content Intent' enabled. Go to the "
             "Discord Developer Portal -> your application -> Bot -> "
-            "enable 'Server Members Intent', then restart the bot."
+            "enable both intents, then restart the bot."
         )
 
 
