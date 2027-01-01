@@ -328,22 +328,22 @@ class EmbedMenus(commands.Cog):
         except discord.HTTPException:
             return
         try:
-            result = await action()
+            view = await action()
         except EmbedError as exc:
-            result = ui.error("Embed setup error", str(exc))
+            view = ui.error("Embed setup error", str(exc))
         except discord.Forbidden:
-            result = ui.error("Missing permissions", "I do not have permission to do that.")
+            view = ui.error("Missing permissions", "I do not have permission to do that.")
         except discord.HTTPException as exc:
             log.warning("Embed command Discord error in guild %s: %s", interaction.guild_id, exc)
-            result = ui.error(
+            view = ui.error(
                 "Discord error",
                 "Discord rejected that action. Check my channel permissions and try again.",
             )
         except Exception:
             log.exception("Embed command failed in guild %s", interaction.guild_id)
-            result = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
+            view = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
         try:
-            await interaction.followup.send(**ui.card_kwargs(result), ephemeral=True)
+            await interaction.followup.send(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -787,7 +787,7 @@ class EmbedMenus(commands.Cog):
             buttons = current.get("buttons", [])
             if not buttons:
                 await interaction.response.send_message(
-                    embed=ui.warn(
+                    view=ui.warn(
                         "No buttons yet",
                         f"**{current['name']}** has no main buttons yet. Add one with "
                         f"`/embed button add embed:{current['name']} ...`, then preview again.",
@@ -799,17 +799,15 @@ class EmbedMenus(commands.Cog):
             warnings = _setup_warnings(current)
             if warnings:
                 note += f" Setup notes: {'; '.join(warnings)}."
-            view = embed_builders.build_main_view(current, buttons, "P")
+            view = embed_builders.build_main_view(current, buttons, "P", note=note)
             await interaction.response.send_message(
-                content=note,
-                embed=embed_builders.build_main_embed(current),
                 view=view,
                 ephemeral=True,
             )
         except EmbedError as exc:
             try:
                 await interaction.response.send_message(
-                    embed=ui.error("Embed setup error", str(exc)), ephemeral=True
+                    view=ui.error("Embed setup error", str(exc)), ephemeral=True
                 )
             except discord.HTTPException:
                 pass
@@ -1743,16 +1741,16 @@ class EmbedMenus(commands.Cog):
     # ------------------------------------------------------------ button handling
 
     async def _menu_error(self, interaction: discord.Interaction, message: str) -> None:
-        embed = ui.error("Menu error", message)
+        view = ui.error("Menu error", message)
         try:
             if interaction.response.is_done():
-                await interaction.edit_original_response(content=None, embed=embed, view=None)
+                await interaction.edit_original_response(content=None, embed=None, view=view)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 
-    async def _navigation_payload(self, guild: discord.Guild, parsed: dict):
+    async def _navigation_payload(self, guild: discord.Guild, parsed: dict, note: str | None = None):
         embed = await embed_service.get_embed_by_id(guild.id, parsed["embed_id"])
         if embed is None:
             raise EmbedError(MENU_UNAVAILABLE)
@@ -1763,24 +1761,15 @@ class EmbedMenus(commands.Cog):
         kind = parsed["type"]
 
         if kind == "backToLevel1":
-            return (
-                embed_builders.build_main_embed(embed),
-                embed_builders.build_main_view(embed, embed.get("buttons", []), mode),
-            )
+            return embed_builders.build_main_view(embed, embed.get("buttons", []), mode, note=note)
         if kind == "backToLevel2":
             options = button.get("options", [])
-            return (
-                embed_builders.build_level2_embed(embed, button),
-                embed_builders.build_level2_view(embed, button, options, mode),
-            )
+            return embed_builders.build_level2_view(embed, button, options, mode, note=note)
         option = _pick(button.get("options"), parsed.get("option_id"))
         if option is None:
             raise EmbedError(MENU_UNAVAILABLE)
         plans = option.get("plans", [])
-        return (
-            embed_builders.build_level3_embed(embed, option),
-            embed_builders.build_level3_view(embed, button, option, plans, mode),
-        )
+        return embed_builders.build_level3_view(embed, button, option, plans, mode, note=note)
 
     async def handle_menu_button(self, interaction: discord.Interaction, parsed: dict) -> None:
         guild = interaction.guild
@@ -1799,21 +1788,15 @@ class EmbedMenus(commands.Cog):
                 button = _pick(embed.get("buttons"), parsed["button_id"])
                 if button is None:
                     raise EmbedError(MENU_UNAVAILABLE)
-                kwargs: dict = {
-                    "embed": embed_builders.build_level2_embed(embed, button),
-                    "view": embed_builders.build_level2_view(
-                        embed, button, button.get("options", []), mode
-                    ),
-                    "ephemeral": True,
-                }
-                if preview:
-                    kwargs["content"] = note
-                await interaction.response.send_message(**kwargs)
+                view = embed_builders.build_level2_view(
+                    embed, button, button.get("options", []), mode, note=note
+                )
+                await interaction.response.send_message(view=view, ephemeral=True)
                 return
 
             if kind in ("backToLevel1", "option", "backToLevel2", "backToLevel3"):
-                discord_embed, view = await self._navigation_payload(guild, parsed)
-                await interaction.response.edit_message(content=note, embed=discord_embed, view=view)
+                view = await self._navigation_payload(guild, parsed, note)
+                await interaction.response.edit_message(view=view)
                 return
 
             if kind != "plan":
@@ -1858,14 +1841,14 @@ class EmbedMenus(commands.Cog):
             else:
                 sent = True
                 try:
-                    ticket_embed = embed_builders.build_plan_embed(
+                    ticket_view = embed_builders.build_plan_view(
                         embed,
                         plan,
                         ticket_text=channel.mention,
                         selected_by=interaction.user.id,
                         footer=embed.get("footer"),
                     )
-                    await channel.send(embed=ticket_embed, allowed_mentions=discord.AllowedMentions.none())
+                    await channel.send(view=ticket_view, allowed_mentions=discord.AllowedMentions.none())
                 except discord.HTTPException as exc:
                     sent = False
                     log.warning(
@@ -1887,9 +1870,6 @@ class EmbedMenus(commands.Cog):
                         "(the configured ticket channel)."
                     )
 
-            discord_embed = embed_builders.build_plan_embed(
-                embed, plan, ticket_text=ticket_text, footer=embed.get("footer")
-            )
             view = embed_builders.build_level4_view(
                 embed,
                 guild.id,
@@ -1897,8 +1877,11 @@ class EmbedMenus(commands.Cog):
                 option,
                 mode,
                 ticket_channel_id=channel.id if channel is not None else None,
+                plan=plan,
+                ticket_text=ticket_text,
+                note=note,
             )
-            await interaction.edit_original_response(content=note, embed=discord_embed, view=view)
+            await interaction.edit_original_response(view=view)
 
         except EmbedError as exc:
             await self._menu_error(interaction, str(exc))
@@ -1925,12 +1908,12 @@ class EmbedMenus(commands.Cog):
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
-        embed = _friendly_error(error)
+        view = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(embed=embed, ephemeral=True)
+                await interaction.followup.send(view=view, ephemeral=True)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 

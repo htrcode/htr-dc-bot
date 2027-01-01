@@ -1,10 +1,11 @@
 """
-Shared normal-embed building blocks.
+Shared Components V2 building blocks.
 
-Every message card in the bot uses a classic `discord.Embed` (title,
-description, footer, optional images) with a professional purple accent
-color, plus a normal `discord.ui.View` when buttons or selects are needed.
-No Components V2 (LayoutView / Container) is used anywhere.
+Discord's newer "Components V2" message format replaces classic
+embeds with a tree of layout components (Container / TextDisplay /
+Section / ActionRow / ...). In discord.py this is done by sending a
+`discord.ui.LayoutView` instead of content/embeds. This module keeps
+that boilerplate in one place so every cog looks/feels consistent.
 """
 from __future__ import annotations
 
@@ -14,26 +15,21 @@ import discord
 
 log = logging.getLogger("bot.ui")
 
-# Professional purple used for every embed that has no color selector.
+# Professional purple used for every card that has no color selector.
 BRAND_HEX = 0x6D28D9
 BRAND_COLOR = discord.Color(BRAND_HEX)
+SUCCESS_COLOR = BRAND_COLOR
+ERROR_COLOR = BRAND_COLOR
+WARN_COLOR = BRAND_COLOR
 
-# A short line shown directly under the title of *every* bot card the
-# bot sends — success/error/info cards, ticket panels, review cards,
-# giveaways, announcements, etc. Kept as a plain in-memory value (not
-# re-read from disk on every message) so building a card never needs
-# to be async; app.py loads the persisted value into this at startup,
-# and /branding-tagline updates both copies together. None/"" means
-# "don't show one".
+# A short line shown directly under the title/heading of *every*
+# Components V2 message the bot sends — success/error/info cards,
+# ticket panels, review cards, giveaways, announcements, etc. Kept as
+# a plain in-memory value (not re-read from disk on every message) so
+# building a card never needs to be async; main.py loads the persisted
+# value into this at startup, and /branding-tagline updates both the
+# persisted copy and this one together. None/"" means "don't show one".
 BRAND_TAGLINE: str | None = None
-
-# Thin gray horizontal line shown in every embed card. Normal embeds have
-# no native separator component, so a line of solid box-drawing characters
-# in subtext gives a continuous divider that spans most of the card width,
-# close to the reference cards.
-DIVIDER_WIDTH = 46
-DIVIDER = "-# " + "━" * DIVIDER_WIDTH
-EMBED_TOTAL_LIMIT = 6000
 
 
 def set_tagline(text: str | None) -> None:
@@ -41,12 +37,41 @@ def set_tagline(text: str | None) -> None:
     BRAND_TAGLINE = text or None
 
 
-def with_tagline(text: str) -> str:
-    """Prepends the brand tagline line to card body text when one is set."""
-    if not BRAND_TAGLINE:
-        return text
-    line = f"-# {BRAND_TAGLINE}"
-    return f"{line}\n{text}" if text else line
+def heading(title: str, *, level: str = "##") -> str:
+    """A heading line, with the brand tagline line directly under it
+    if one is configured. Every title in the bot should be built with
+    this instead of an inline f"## {title}" so the tagline shows up
+    everywhere consistently."""
+    text = f"{level} {title}"
+    if BRAND_TAGLINE:
+        text += f"\n-# {BRAND_TAGLINE}"
+    return text
+
+
+def title_and_body(title: str, body: str = "", *, level: str = "##", divider: bool = True) -> list[discord.ui.Item]:
+    """The standard shape for every card in the bot: a title block
+    (heading + tagline), then a thin divider line, then the body text
+    as its own block. Returns a list so callers can splat it straight
+    into a Container(...) call alongside any other items (buttons,
+    selects, footers, ...).
+
+    Pass divider=False for the rare card that shouldn't have the line
+    (e.g. a title with no body text underneath it at all)."""
+    items: list[discord.ui.Item] = [discord.ui.TextDisplay(heading(title, level=level))]
+    if divider:
+        items.append(discord.ui.Separator())
+    if body:
+        items.append(discord.ui.TextDisplay(body))
+        items.append(discord.ui.Separator())
+    return items
+
+
+def ensure_separator(items: list[discord.ui.Item]) -> None:
+    """Appends a Separator unless the list already ends with one —
+    keeps optional trailing blocks (footers, etc.) from ever stacking
+    two divider lines back-to-back."""
+    if not items or not isinstance(items[-1], discord.ui.Separator):
+        items.append(discord.ui.Separator())
 
 
 def clamp(text: str | None, limit: int) -> str | None:
@@ -57,111 +82,27 @@ def clamp(text: str | None, limit: int) -> str | None:
     return text[: limit - 1].rstrip() + "…"
 
 
-def _used_chars(embed: discord.Embed) -> int:
-    """Characters already used outside the description (Discord's 6000 total)."""
-    used = len(embed.title or "")
-    author = getattr(embed, "author", None)
-    if author is not None:
-        used += len(getattr(author, "name", None) or "")
-    footer = getattr(embed, "footer", None)
-    if footer is not None:
-        used += len(getattr(footer, "text", None) or "")
-    for field in embed.fields or []:
-        used += len(field.name or "") + len(field.value or "")
-    return used
+def container(*items: discord.ui.Item, color: int | discord.Color | None = None) -> discord.ui.Container:
+    """A Components V2 container with the purple accent stripe (unless a
+    card has its own configured color)."""
+    accent = color if color is not None else BRAND_COLOR
+    return discord.ui.Container(*items, accent_color=accent)
 
 
-def _fit_description(embed: discord.Embed, text: str) -> str | None:
-    """Clamps the description so the whole embed stays within Discord's total."""
-    limit = min(4096, max(0, EMBED_TOTAL_LIMIT - _used_chars(embed)))
-    return clamp(text, limit) or None
-
-
-def decorate_embed(embed: discord.Embed) -> discord.Embed:
-    """Adds divider lines under the header and at the bottom of the body."""
-    body = (embed.description or "").strip("\n")
-    has_header = bool(embed.title or (getattr(getattr(embed, "author", None), "name", None)))
-    lines: list[str] = []
-    if has_header:
-        lines.append(DIVIDER)
-    if body:
-        lines.append(body)
-        lines.append(DIVIDER)
-    body_added = bool(lines)
-    if lines:
-        embed.description = _fit_description(embed, "\n".join(lines))
-    fields = list(embed.fields)
-    if fields:
-        # Header divider above the fields, when the card has no body line.
-        if has_header and not body_added:
-            embed.description = _fit_description(embed, DIVIDER)
-        last = fields[-1]
-        value = last.value or ""
-        if value:
-            combined = f"{value}\n{DIVIDER}"
-            if len(combined) <= 1024 and _used_chars(embed) - len(value) + len(combined) <= EMBED_TOTAL_LIMIT:
-                embed.set_field_at(
-                    len(fields) - 1,
-                    name=last.name,
-                    value=combined,
-                    inline=last.inline,
-                )
-    return embed
-
-
-def build_embed(
-    *,
-    title: str | None = None,
-    description: str | None = None,
-    footer: str | None = None,
-    footer_icon: str | None = None,
-    color: int | discord.Color | None = None,
-    author_name: str | None = None,
-    author_icon: str | None = None,
-    image_url: str | None = None,
-    thumbnail_url: str | None = None,
-) -> discord.Embed:
-    """Builds a normal Discord embed with the brand tagline, dividers and color."""
-    embed = discord.Embed(
-        title=clamp(title, 256) or None,
-        description=None,
-        color=color if color is not None else BRAND_COLOR,
-    )
-    if author_name:
-        embed.set_author(
-            name=clamp(author_name, 256) or "",
-            icon_url=author_icon or None,
-        )
-    if footer:
-        embed.set_footer(text=clamp(footer, 2048) or "", icon_url=footer_icon or None)
-    if image_url:
-        embed.set_image(url=image_url)
-    if thumbnail_url:
-        embed.set_thumbnail(url=thumbnail_url)
-
-    lines: list[str] = []
-    if BRAND_TAGLINE:
-        lines.append(f"-# {BRAND_TAGLINE}")
-    if embed.title or author_name or BRAND_TAGLINE:
-        lines.append(DIVIDER)
-    body = description or ""
-    if body:
-        lines.append(body)
-        lines.append(DIVIDER)
-    if lines:
-        embed.description = _fit_description(embed, "\n".join(lines))
-    return embed
-
-
-class PersistentView(discord.ui.View):
+class PersistentView(discord.ui.LayoutView):
     """Base for every view whose buttons/selects live on a message for
     a long time (ticket panels, ticket controls, giveaways, etc.).
 
     If a member clicks one of these after Discord's ~3s interaction
-    window has already lapsed, discord.py already treats that as
-    non-fatal. Left to the default handler, though, it dumps a full
-    traceback to the logs every time. This narrows that down to a single
-    line for the expected "interaction expired" case.
+    window has already lapsed (e.g. the host briefly stalled, a slow
+    network hop, whatever), discord.py itself already treats that as
+    non-fatal — it just isn't something we can recover from, since
+    there's no way to respond to an interaction Discord has already
+    expired. Left to the default handler, though, that still dumps a
+    full traceback to the logs every time, which drowns out actual
+    bugs. This narrows that down to a single line for the specific,
+    expected "interaction expired" cases and only prints a traceback
+    for genuinely unexpected errors.
     """
 
     async def on_error(self, interaction: discord.Interaction, error: Exception, item: discord.ui.Item) -> None:
@@ -175,39 +116,64 @@ class PersistentView(discord.ui.View):
         log.exception("Unhandled error in a view item", exc_info=error)
 
 
-def _status(title: str, description: str = "", *, footer: str | None = None) -> discord.Embed:
-    return build_embed(title=title, description=description, footer=footer)
+class StatusView(PersistentView):
+    """A single-container status card. Not persistent (fine for
+    one-off command replies that don't need to survive a restart).
+    Uses the purple accent stripe like every other card. Title and
+    body are separated by a real divider line, and a second divider
+    sits above the footer (or at the bottom when there is no footer)."""
+
+    def __init__(
+        self,
+        title: str,
+        description: str = "",
+        *,
+        footer: str | None = None,
+        timeout: float | None = None,
+    ) -> None:
+        super().__init__(timeout=timeout)
+        items: list[discord.ui.Item] = [discord.ui.TextDisplay(heading(title, level="###")), discord.ui.Separator()]
+        if description:
+            items.append(discord.ui.TextDisplay(description))
+        if footer:
+            if description:
+                ensure_separator(items)
+            items.append(discord.ui.TextDisplay(f"-# {footer}"))
+        elif description:
+            items.append(discord.ui.Separator())
+        self.add_item(container(*items))
 
 
-def success(title: str, description: str = "", footer: str | None = None) -> discord.Embed:
-    return _status(f"✅ {title}", description, footer=footer)
+def success(title: str, description: str = "", footer: str | None = None) -> StatusView:
+    return StatusView(f"✅ {title}", description, footer=footer)
 
 
-def error(title: str, description: str = "", footer: str | None = None) -> discord.Embed:
-    return _status(f"❌ {title}", description, footer=footer)
+def error(title: str, description: str = "", footer: str | None = None) -> StatusView:
+    return StatusView(f"❌ {title}", description, footer=footer)
 
 
-def warn(title: str, description: str = "", footer: str | None = None) -> discord.Embed:
-    return _status(f"⚠️ {title}", description, footer=footer)
+def warn(title: str, description: str = "", footer: str | None = None) -> StatusView:
+    return StatusView(f"⚠️ {title}", description, footer=footer)
 
 
-def info(title: str, description: str = "", footer: str | None = None) -> discord.Embed:
-    return _status(f"ℹ️ {title}", description, footer=footer)
+def info(title: str, description: str = "", footer: str | None = None) -> StatusView:
+    return StatusView(f"ℹ️ {title}", description, footer=footer)
 
 
-def plain(title: str, description: str = "", footer: str | None = None) -> discord.Embed:
-    """Same card as the others, but with no auto-added icon in front of
-    the title. Use this for admin-authored content (panel option
+def plain(title: str, description: str = "", footer: str | None = None) -> StatusView:
+    """Same card as the others, but with no auto-added icon in front
+    of the title. Use this for admin-authored content (panel option
     responses, welcome messages, etc.) that may already have its own
     styling — stacking our ✅/❌/⚠️/ℹ️ in front of it looks cluttered."""
-    return _status(title, description, footer=footer)
+    return StatusView(title, description, footer=footer)
 
 
-# ------------------------------------------------------------------ rich embed cards
-# Shared by /announce, /dm-all and the welcome card so all three
-# produce the same normal embed: optional small author line, required
-# title + description, optional large image, optional corner thumbnail,
-# optional footer line, and an optional row of link buttons.
+# ------------------------------------------------------------------ rich embed-style cards
+# Shared by /announce and the DM broadcast tool so both produce the
+# same "embed-like" Components V2 card: optional small author line,
+# a required title + description, an optional large image, an
+# optional corner thumbnail, an optional footer line, and an optional
+# row of link buttons. Purple accent stripe, same as every other card.
 
 def is_valid_url(url: str | None) -> bool:
     if not url:
@@ -215,42 +181,7 @@ def is_valid_url(url: str | None) -> bool:
     return url.startswith("http://") or url.startswith("https://")
 
 
-def rich_embed(
-    *,
-    title: str,
-    description: str,
-    author_name: str | None = None,
-    author_icon: str | None = None,
-    image_url: str | None = None,
-    thumbnail_url: str | None = None,
-    footer_text: str | None = None,
-    footer_icon: str | None = None,
-) -> discord.Embed:
-    return build_embed(
-        title=title,
-        description=description,
-        author_name=author_name,
-        author_icon=author_icon,
-        image_url=image_url,
-        thumbnail_url=thumbnail_url,
-        footer=footer_text,
-        footer_icon=footer_icon,
-    )
-
-
-def link_view(links: list[tuple[str, str]] | None) -> discord.ui.View | None:
-    cleaned = [(label, url) for label, url in (links or []) if label and url]
-    if not cleaned:
-        return None
-    view = discord.ui.View(timeout=None)
-    for label, url in cleaned[:5]:
-        view.add_item(
-            discord.ui.Button(label=label[:80], url=url, style=discord.ButtonStyle.link)
-        )
-    return view
-
-
-def rich_card(
+def rich_card_items(
     *,
     title: str,
     description: str,
@@ -261,30 +192,81 @@ def rich_card(
     footer_text: str | None = None,
     footer_icon: str | None = None,
     links: list[tuple[str, str]] | None = None,
-) -> tuple[discord.Embed, discord.ui.View | None]:
-    embed = rich_embed(
-        title=title,
-        description=description,
-        author_name=author_name,
-        author_icon=author_icon,
-        image_url=image_url,
-        thumbnail_url=thumbnail_url,
-        footer_text=footer_text,
-        footer_icon=footer_icon,
-    )
-    return embed, link_view(links)
+) -> list[discord.ui.Item]:
+    items: list[discord.ui.Item] = []
+
+    if author_name:
+        author_display = discord.ui.TextDisplay(f"**{author_name}**")
+        if author_icon:
+            items.append(discord.ui.Section(author_display, accessory=discord.ui.Thumbnail(author_icon)))
+        else:
+            items.append(author_display)
+
+    body_display = discord.ui.TextDisplay(description) if description else None
+    items.append(discord.ui.TextDisplay(heading(title)))
+    items.append(discord.ui.Separator())
+    if body_display is not None:
+        if thumbnail_url:
+            items.append(discord.ui.Section(body_display, accessory=discord.ui.Thumbnail(thumbnail_url)))
+        else:
+            items.append(body_display)
+    elif thumbnail_url:
+        items.append(discord.ui.Section(discord.ui.TextDisplay("\u200b"), accessory=discord.ui.Thumbnail(thumbnail_url)))
+
+    if image_url:
+        items.append(discord.ui.MediaGallery(discord.MediaGalleryItem(image_url)))
+
+    if footer_text or footer_icon:
+        ensure_separator(items)
+        footer_display = discord.ui.TextDisplay(f"-# {footer_text}" if footer_text else "-# \u200b")
+        if footer_icon:
+            items.append(discord.ui.Section(footer_display, accessory=discord.ui.Thumbnail(footer_icon)))
+        else:
+            items.append(footer_display)
+
+    cleaned_links = [(label, url) for label, url in (links or []) if label and url]
+    if cleaned_links:
+        ensure_separator(items)
+        buttons = [
+            discord.ui.Button(label=label[:80], url=url, style=discord.ButtonStyle.link)
+            for label, url in cleaned_links[:5]
+        ]
+        items.append(discord.ui.ActionRow(*buttons))
+    elif not (footer_text or footer_icon) and body_display is not None:
+        ensure_separator(items)
+
+    return items
 
 
-def card_kwargs(result: discord.Embed | discord.ui.View) -> dict:
-    """Message keyword arguments for a card result.
+class RichCardView(PersistentView):
+    """A single-container, embed-style card: required title +
+    description, everything else optional. Not persistent — built
+    fresh each time it's sent (announcements / DMs are one-shot)."""
 
-    A plain embed is sent as `embed=...`. A View that carries its card on
-    `.embed` is sent with both `embed=...` and `view=...`.
-    """
-    if isinstance(result, discord.Embed):
-        return {"embed": result}
-    embed = getattr(result, "embed", None)
-    kwargs: dict = {"view": result}
-    if isinstance(embed, discord.Embed):
-        kwargs["embed"] = embed
-    return kwargs
+    def __init__(
+        self,
+        *,
+        title: str,
+        description: str,
+        author_name: str | None = None,
+        author_icon: str | None = None,
+        image_url: str | None = None,
+        thumbnail_url: str | None = None,
+        footer_text: str | None = None,
+        footer_icon: str | None = None,
+        links: list[tuple[str, str]] | None = None,
+        timeout: float | None = None,
+    ) -> None:
+        super().__init__(timeout=timeout)
+        items = rich_card_items(
+            title=title,
+            description=description,
+            author_name=author_name,
+            author_icon=author_icon,
+            image_url=image_url,
+            thumbnail_url=thumbnail_url,
+            footer_text=footer_text,
+            footer_icon=footer_icon,
+            links=links,
+        )
+        self.add_item(container(*items))

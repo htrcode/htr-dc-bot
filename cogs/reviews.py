@@ -20,24 +20,29 @@ def _stars(rating: int) -> str:
     return "★" * rating + "☆" * (5 - rating)
 
 
-def _build_review_card(cog: "Reviews", *, number: int, rating: int, text: str, reviewer: discord.abc.User) -> ui.PersistentView:
-    """Builds the review card: title, quoted review text, star rating,
-    reviewer, user ID, a thank-you footer, and a Submit Your Review
-    button so anyone reading it can leave their own review too."""
+def _build_review_card(cog: "Reviews", *, number: int, rating: int, text: str, reviewer: discord.abc.User) -> discord.ui.LayoutView:
+    """Builds the same layout shown in the reference screenshots:
+    title, quoted review text, star rating, reviewer, user ID, a thank-you
+    footer, and a Submit Your Review button so anyone reading it can
+    leave their own review too."""
     body_text = (
         f"> {text}\n\n"
         f"**Rating:** {_stars(rating)} ({rating}/5)\n"
         f"**Reviewed by:** {reviewer}\n"
         f"**User ID:** `{reviewer.id}`"
     )
-    view = ui.PersistentView(timeout=None)
-    view.embed = ui.build_embed(
-        title="New Service Review",
-        description=body_text,
-        footer=f"Review #{number:04d} • Thank you for your feedback! Your review helps us improve our services.",
-        thumbnail_url=reviewer.display_avatar.url,
+    body_section = discord.ui.Section(
+        body_text,
+        accessory=discord.ui.Thumbnail(reviewer.display_avatar.url),
     )
-    view.add_item(ReviewSubmitButton(cog))
+    items: list[discord.ui.Item] = ui.title_and_body("New Service Review")
+    items.append(body_section)
+    ui.ensure_separator(items)
+    items.append(discord.ui.TextDisplay(f"-# Review #{number:04d} • Thank you for your feedback! Your review helps us improve our services."))
+    items.append(discord.ui.ActionRow(ReviewSubmitButton(cog)))
+    container = ui.container(*items)
+    view = ui.PersistentView(timeout=None)
+    view.add_item(container)
     return view
 
 
@@ -67,7 +72,7 @@ class ReviewModal(discord.ui.Modal, title="Leave a Review"):
         raw = str(self.rating.value).strip()
         if not raw.isdigit() or not (1 <= int(raw) <= 5):
             await interaction.response.send_message(
-                embed=ui.error("Invalid rating", "Rating must be a whole number from `1` to `5`."),
+                view=ui.error("Invalid rating", "Rating must be a whole number from `1` to `5`."),
                 ephemeral=True,
             )
             return
@@ -90,15 +95,16 @@ class ReviewPanelView(ui.PersistentView):
 
     def __init__(self, cog: "Reviews") -> None:
         super().__init__(timeout=None)
-        self.embed = ui.build_embed(
-            title="⭐ Enjoying our service?",
-            description=(
+        container = ui.container(
+            *ui.title_and_body(
+                "⭐ Enjoying our service?",
                 "We'd love to hear about your experience. Click below to leave a "
                 "quick rating and review — it helps us a lot and helps other "
-                "members know what to expect."
+                "members know what to expect.",
             ),
+            discord.ui.ActionRow(ReviewSubmitButton(cog)),
         )
-        self.add_item(ReviewSubmitButton(cog))
+        self.add_item(container)
 
 
 # ------------------------------------------------------------------ cog
@@ -115,7 +121,7 @@ class Reviews(commands.Cog):
         assert interaction.guild is not None
         await storage.update_guild(interaction.guild.id, reviews_channel=channel.id)
         await interaction.response.send_message(
-            embed=ui.success("Reviews configured", f"New reviews will now be posted in {channel.mention}.")
+            view=ui.success("Reviews configured", f"New reviews will now be posted in {channel.mention}.")
         )
 
     @app_commands.command(name="review-panel", description="Post the 'Submit Your Review' panel in this channel.")
@@ -126,12 +132,11 @@ class Reviews(commands.Cog):
         g = await storage.get_guild(interaction.guild.id)
         if not g.get("reviews_channel"):
             await interaction.response.send_message(
-                embed=ui.error("Not configured yet", "Run `/review-setup` first so I know where to post new reviews."),
+                view=ui.error("Not configured yet", "Run `/review-setup` first so I know where to post new reviews."),
                 ephemeral=True,
             )
             return
-        panel_view = ReviewPanelView(self)
-        await interaction.response.send_message(embed=panel_view.embed, view=panel_view)
+        await interaction.response.send_message(view=ReviewPanelView(self))
 
     @app_commands.command(name="review-stats", description="Show average rating and total review count.")
     @app_commands.guild_only()
@@ -139,7 +144,7 @@ class Reviews(commands.Cog):
         assert interaction.guild is not None
         reviews = await storage.get_reviews(interaction.guild.id)
         if not reviews:
-            await interaction.response.send_message(embed=ui.info("No reviews yet", "Be the first to leave one!"), ephemeral=True)
+            await interaction.response.send_message(view=ui.info("No reviews yet", "Be the first to leave one!"), ephemeral=True)
             return
 
         total = len(reviews)
@@ -148,7 +153,7 @@ class Reviews(commands.Cog):
         breakdown = "\n".join(f"{n}★ — {counts[n]}" for n in range(5, 0, -1))
 
         await interaction.response.send_message(
-            embed=ui.info(
+            view=ui.info(
                 f"{_stars(round(average))} {average:.1f}/5",
                 f"Based on **{total}** review(s)\n\n{breakdown}",
             )
@@ -157,7 +162,7 @@ class Reviews(commands.Cog):
     async def submit_review(self, interaction: discord.Interaction, *, rating: int, text: str) -> None:
         guild = interaction.guild
         if guild is None:
-            await interaction.response.send_message(embed=ui.error("Server only", "This only works inside a server."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Server only", "This only works inside a server."), ephemeral=True)
             return
 
         await interaction.response.defer(ephemeral=True)
@@ -167,7 +172,7 @@ class Reviews(commands.Cog):
         channel = guild.get_channel(channel_id) if channel_id else None
         if not isinstance(channel, discord.TextChannel):
             await interaction.followup.send(
-                embed=ui.error("Not configured yet", "The review system hasn't been set up on this server."),
+                view=ui.error("Not configured yet", "The review system hasn't been set up on this server."),
                 ephemeral=True,
             )
             return
@@ -182,27 +187,27 @@ class Reviews(commands.Cog):
 
         card = _build_review_card(self, number=number, rating=rating, text=text, reviewer=interaction.user)
         try:
-            await channel.send(embed=card.embed, view=card)
+            await channel.send(view=card)
         except discord.Forbidden:
             await interaction.followup.send(
-                embed=ui.error("Missing permissions", "I can't post in the configured reviews channel."), ephemeral=True
+                view=ui.error("Missing permissions", "I can't post in the configured reviews channel."), ephemeral=True
             )
             return
         except discord.HTTPException as exc:
-            await interaction.followup.send(embed=ui.error("Couldn't post review", str(exc)), ephemeral=True)
+            await interaction.followup.send(view=ui.error("Couldn't post review", str(exc)), ephemeral=True)
             return
 
         await interaction.followup.send(
-            embed=ui.success("Review submitted", f"Thanks for the feedback! Posted in {channel.mention}."), ephemeral=True
+            view=ui.success("Review submitted", f"Thanks for the feedback! Posted in {channel.mention}."), ephemeral=True
         )
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        embed = _friendly_error(error)
+        view = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(embed=embed, ephemeral=True)
+                await interaction.followup.send(view=view, ephemeral=True)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 

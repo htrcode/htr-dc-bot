@@ -190,19 +190,19 @@ class AutoResponder(commands.Cog):
         try:
             clean_keyword, clean_response, clean_mode = self._validate(keyword, response, mode)
         except ValueError as exc:
-            await interaction.response.send_message(embed=ui.error("Invalid auto-reply", str(exc)), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid auto-reply", str(exc)), ephemeral=True)
             return
 
         rules = await storage.list_autoresponders(guild.id)
         if len(rules) >= MAX_RULES:
             await interaction.response.send_message(
-                embed=ui.error("Too many auto-replies", f"A server can hold at most {MAX_RULES} auto-replies."),
+                view=ui.error("Too many auto-replies", f"A server can hold at most {MAX_RULES} auto-replies."),
                 ephemeral=True,
             )
             return
         if any(str(r.get("keyword", "")).casefold() == clean_keyword.casefold() for r in rules):
             await interaction.response.send_message(
-                embed=ui.error(
+                view=ui.error(
                     "Already exists",
                     f"Auto-reply `{clean_keyword}` already exists. Use `/autorespond edit` to change it.",
                 ),
@@ -213,7 +213,7 @@ class AutoResponder(commands.Cog):
         created = await storage.add_autoresponder(guild.id, clean_keyword, clean_response, clean_mode)
         if not created:
             await interaction.response.send_message(
-                embed=ui.error("Already exists", f"Auto-reply `{clean_keyword}` already exists."),
+                view=ui.error("Already exists", f"Auto-reply `{clean_keyword}` already exists."),
                 ephemeral=True,
             )
             return
@@ -225,7 +225,7 @@ class AutoResponder(commands.Cog):
             else "**No channels selected yet** — use `/autorespond channels` to pick where it is allowed."
         )
         await interaction.response.send_message(
-            embed=ui.success(
+            view=ui.success(
                 "Auto-reply added",
                 f"Keyword: `{clean_keyword}`\nMatch mode: **{self._mode_label(clean_mode)}**\n"
                 f"Response: {_shorten(clean_response, 300)}\n\n{channel_note}",
@@ -266,13 +266,13 @@ class AutoResponder(commands.Cog):
         )
         if current is None:
             await interaction.response.send_message(
-                embed=ui.error("Not found", f"No auto-reply with the keyword `{target_keyword}`. Check `/autorespond list`."),
+                view=ui.error("Not found", f"No auto-reply with the keyword `{target_keyword}`. Check `/autorespond list`."),
                 ephemeral=True,
             )
             return
         if new_keyword is None and response is None and mode is None:
             await interaction.response.send_message(
-                embed=ui.error("Nothing to change", "Provide a new keyword, a new response, or a new mode."),
+                view=ui.error("Nothing to change", "Provide a new keyword, a new response, or a new mode."),
                 ephemeral=True,
             )
             return
@@ -305,13 +305,13 @@ class AutoResponder(commands.Cog):
                     raise ValueError("Mode must be `contains` or `exact`.")
                 updates["mode"] = mode
         except ValueError as exc:
-            await interaction.response.send_message(embed=ui.error("Invalid auto-reply", str(exc)), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid auto-reply", str(exc)), ephemeral=True)
             return
 
         updated = await storage.update_autoresponder(guild.id, target_keyword, **updates)
         if not updated:
             await interaction.response.send_message(
-                embed=ui.error("Not found", "That auto-reply no longer exists."),
+                view=ui.error("Not found", "That auto-reply no longer exists."),
                 ephemeral=True,
             )
             return
@@ -319,7 +319,7 @@ class AutoResponder(commands.Cog):
         final_mode = updates.get("mode", current.get("mode") or "contains")
         final_response = updates.get("response", current.get("response") or "")
         await interaction.response.send_message(
-            embed=ui.success(
+            view=ui.success(
                 "Auto-reply updated",
                 f"Keyword: `{final_keyword}`\nMatch mode: **{self._mode_label(final_mode)}**\n"
                 f"Response: {_shorten(str(final_response), 300)}",
@@ -337,12 +337,12 @@ class AutoResponder(commands.Cog):
         removed = await storage.remove_autoresponder(guild.id, clean_keyword)
         if not removed:
             await interaction.response.send_message(
-                embed=ui.error("Not found", f"No auto-reply with the keyword `{clean_keyword}`. Check `/autorespond list`."),
+                view=ui.error("Not found", f"No auto-reply with the keyword `{clean_keyword}`. Check `/autorespond list`."),
                 ephemeral=True,
             )
             return
         await interaction.response.send_message(
-            embed=ui.success("Auto-reply removed", f"Deleted the auto-reply for `{clean_keyword}`."),
+            view=ui.success("Auto-reply removed", f"Deleted the auto-reply for `{clean_keyword}`."),
             ephemeral=True,
         )
 
@@ -357,7 +357,7 @@ class AutoResponder(commands.Cog):
 
         if not rules:
             await interaction.response.send_message(
-                embed=ui.info(
+                view=ui.info(
                     "No auto-replies yet",
                     f"**Channels:** {channel_text}\n\nAdd one with `/autorespond add keyword:... response:...`.",
                 ),
@@ -378,7 +378,7 @@ class AutoResponder(commands.Cog):
             + (f"\n…and {hidden} more" if hidden > 0 else "")
         )
         await interaction.response.send_message(
-            embed=ui.info(f"Auto-replies ({len(rules)})", body),
+            view=ui.info(f"Auto-replies ({len(rules)})", body),
             ephemeral=True,
         )
 
@@ -388,10 +388,8 @@ class AutoResponder(commands.Cog):
         guild = interaction.guild
         assert guild is not None
         selected = await storage.get_autoresponder_channels(guild.id)
-        view = self._channels_view(selected)
         await interaction.response.send_message(
-            embed=view.embed,
-            view=view,
+            view=self._channels_view(selected),
             ephemeral=True,
         )
 
@@ -417,22 +415,21 @@ class AutoResponder(commands.Cog):
             raise ValueError("Response must be 2000 characters or fewer.")
         return clean_keyword, clean_response, mode
 
-    def _channels_view(self, selected: list[int]) -> ui.PersistentView:
-        view = ui.PersistentView(timeout=300)
+    def _channels_view(self, selected: list[int]) -> discord.ui.LayoutView:
+        view = discord.ui.LayoutView(timeout=300)
         channel_lines = "\n".join(f"• <#{cid}>" for cid in selected)
         if not channel_lines:
             channel_lines = "No channels selected yet. Auto-replies are off until you pick channels."
-        view.embed = ui.build_embed(
-            title="Auto-responder channels",
-            description=(
-                f"**Selected channels ({len(selected)}):**\n{channel_lines}\n\n"
-                f"Pick up to {MAX_CHANNELS} text channels in the dropdown. Saving replaces the list. "
-                "Use **Clear channels** to remove every selected channel. "
-                "New members, bots, and messages in other channels are never answered."
-            ),
+        items: list[discord.ui.Item] = ui.title_and_body(
+            "Auto-responder channels",
+            f"**Selected channels ({len(selected)}):**\n{channel_lines}\n\n"
+            f"Pick up to {MAX_CHANNELS} text channels in the dropdown. Saving replaces the list. "
+            "Use **Clear channels** to remove every selected channel. "
+            "New members, bots, and messages in other channels are never answered.",
         )
-        view.add_item(ChannelSettingSelect(self))
-        view.add_item(ClearChannelsButton(self))
+        items.append(discord.ui.ActionRow(ChannelSettingSelect(self)))
+        items.append(discord.ui.ActionRow(ClearChannelsButton(self)))
+        view.add_item(ui.container(*items))
         return view
 
     async def save_selected_channels(
@@ -454,9 +451,8 @@ class AutoResponder(commands.Cog):
             if channel_id not in channel_ids:
                 channel_ids.append(channel_id)
         saved = await storage.set_autoresponder_channels(guild.id, channel_ids[:MAX_CHANNELS])
-        view = self._channels_view(saved)
         try:
-            await interaction.response.edit_message(embed=view.embed, view=view)
+            await interaction.response.edit_message(view=self._channels_view(saved))
         except discord.HTTPException:
             pass
 
@@ -465,12 +461,12 @@ class AutoResponder(commands.Cog):
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
-        embed = _friendly_error(error)
+        view = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(embed=embed, ephemeral=True)
+                await interaction.followup.send(view=view, ephemeral=True)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 

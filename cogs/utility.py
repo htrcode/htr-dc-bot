@@ -14,7 +14,7 @@ class Utility(commands.Cog):
     @app_commands.command(name="ping", description="Check the bot's latency.")
     async def ping(self, interaction: discord.Interaction) -> None:
         latency_ms = round(self.bot.latency * 1000)
-        await interaction.response.send_message(embed=ui.info("Pong! 🏓", f"Gateway latency: **{latency_ms}ms**"), ephemeral=True)
+        await interaction.response.send_message(view=ui.info("Pong! 🏓", f"Gateway latency: **{latency_ms}ms**"), ephemeral=True)
 
     @app_commands.command(name="serverinfo", description="Show information about this server.")
     @app_commands.guild_only()
@@ -30,7 +30,7 @@ class Utility(commands.Cog):
             f"**Channels:** {len(guild.channels)}\n"
             f"**Boosts:** {guild.premium_subscription_count or 0} (level {guild.premium_tier})"
         )
-        await interaction.response.send_message(embed=ui.info(guild.name, description))
+        await interaction.response.send_message(view=ui.info(guild.name, description))
 
     @app_commands.command(name="userinfo", description="Show information about a member.")
     @app_commands.describe(member="The member to look up (defaults to you)")
@@ -50,7 +50,7 @@ class Utility(commands.Cog):
             description += f"**Joined server:** <t:{joined}:D> (<t:{joined}:R>)\n"
         description += f"**Roles:** {roles}"
 
-        await interaction.response.send_message(embed=ui.info(str(target), description))
+        await interaction.response.send_message(view=ui.info(str(target), description))
 
     @app_commands.command(name="branding-tagline", description="Set (or clear) the small line shown under every embed's title, bot-wide.")
     @app_commands.describe(text="The tagline text, e.g. 'HectorHosting • Fast • Secure • Reliable'. Leave empty to remove it.")
@@ -61,11 +61,11 @@ class Utility(commands.Cog):
         ui.set_tagline(text)
         if text:
             await interaction.response.send_message(
-                embed=ui.success("Tagline updated", f"Every embed will now show:\n-# {text}"),
+                view=ui.success("Tagline updated", f"Every embed will now show:\n-# {text}"),
                 ephemeral=True,
             )
         else:
-            await interaction.response.send_message(embed=ui.success("Tagline cleared", "Embeds will no longer show a tagline."), ephemeral=True)
+            await interaction.response.send_message(view=ui.success("Tagline cleared", "Embeds will no longer show a tagline."), ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:

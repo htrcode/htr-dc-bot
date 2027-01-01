@@ -6,7 +6,7 @@ import logging
 import discord
 
 from utils import embed_service, storage
-from utils.embed_builders import build_main_embed, build_main_view
+from utils.embed_builders import build_main_view
 from utils.embed_config import EmbedError
 
 log = logging.getLogger("bot.embed")
@@ -43,7 +43,6 @@ async def publish_embed(bot: object, guild: discord.Guild, embed_id: object, cha
     embed = await embed_service.get_embed_by_id(guild.id, embed_id)
     if embed is None:
         raise EmbedError("That embed no longer exists.")
-    payload_embed = build_main_embed(embed)
     buttons = embed.get("buttons", [])
     view = build_main_view(embed, buttons, "L")
 
@@ -59,10 +58,10 @@ async def publish_embed(bot: object, guild: discord.Guild, embed_id: object, cha
 
     try:
         if message is not None:
-            message = await message.edit(embed=payload_embed, view=view)
+            message = await message.edit(view=view)
             action = "updated"
         else:
-            message = await channel.send(embed=payload_embed, view=view)
+            message = await channel.send(view=view)
     except discord.Forbidden:
         raise EmbedError(f"I do not have permission to send or edit messages in {channel.mention}.")
     except discord.HTTPException as exc:
@@ -101,7 +100,6 @@ async def sync_published_embed(bot: object, guild: discord.Guild, embed_id: obje
 
     try:
         await message.edit(
-            embed=build_main_embed(embed),
             view=build_main_view(embed, embed.get("buttons", []), "L"),
         )
         return "updated"

@@ -202,16 +202,18 @@ class PanelSelect(discord.ui.Select):
 
 
 class PanelView(ui.PersistentView):
-    """The published panel: a normal embed followed by the select menu."""
+    """The published panel: an info card followed by the select menu,
+    rendered as its own detached dropdown beneath it."""
 
     def __init__(self, cog: "Panels", panel_name: str, panel: dict) -> None:
         super().__init__(timeout=None)
-        self.embed = ui.build_embed(
-            title=panel["title"],
-            description=panel["description"],
-            footer=panel.get("footer"),
-        )
-        self.add_item(PanelSelect(cog, panel_name, panel))
+
+        items: list[discord.ui.Item] = ui.title_and_body(panel["title"], panel["description"])
+        if panel.get("footer"):
+            ui.ensure_separator(items)
+            items.append(discord.ui.TextDisplay(f"-# {panel['footer']}"))
+        self.add_item(ui.container(*items))
+        self.add_item(discord.ui.ActionRow(PanelSelect(cog, panel_name, panel)))
 
 
 # ------------------------------------------------------------------ cog
@@ -251,8 +253,7 @@ class Panels(commands.Cog):
 
             try:
                 message = await channel.fetch_message(message_id)
-                panel_view = PanelView(self, key, panel)
-                await message.edit(embed=panel_view.embed, view=panel_view)
+                await message.edit(view=PanelView(self, key, panel))
                 updated += 1
             except discord.NotFound:
                 await storage.remove_published_message(guild.id, key, message_id)
@@ -288,13 +289,13 @@ class Panels(commands.Cog):
         assert interaction.guild is not None
         key = name.strip().lower().replace(" ", "-")
         if not key or len(key) > 60:
-            await interaction.response.send_message(embed=ui.error("Invalid name", "Use a short name with no spaces, under 60 characters."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid name", "Use a short name with no spaces, under 60 characters."), ephemeral=True)
             return
 
         existing = await storage.get_panel(interaction.guild.id, key)
         if existing is not None:
             await interaction.response.send_message(
-                embed=ui.error("Already exists", f"A panel named `{key}` already exists. Use `/panel-delete` first if you want to replace it."),
+                view=ui.error("Already exists", f"A panel named `{key}` already exists. Use `/panel-delete` first if you want to replace it."),
                 ephemeral=True,
             )
             return
@@ -308,13 +309,13 @@ class Panels(commands.Cog):
         created = await storage.create_panel(interaction.guild.id, key, title, description, footer)
         if not created:
             await interaction.response.send_message(
-                embed=ui.error("Already exists", f"A panel named `{key}` already exists. Use `/panel-delete` first if you want to replace it."),
+                view=ui.error("Already exists", f"A panel named `{key}` already exists. Use `/panel-delete` first if you want to replace it."),
                 ephemeral=True,
             )
             return
 
         await interaction.response.send_message(
-            embed=ui.success(
+            view=ui.success(
                 "Panel created",
                 f"Panel `{key}` created.\nNext, add options with `/panel-add-option`, then post it somewhere with `/panel-publish`.",
             ),
@@ -344,10 +345,10 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
             return
         if len(panel.get("options", [])) >= 25:
-            await interaction.response.send_message(embed=ui.error("Panel full", "A dropdown can hold at most 25 options."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Panel full", "A dropdown can hold at most 25 options."), ephemeral=True)
             return
 
         # The response text is collected in a follow-up modal (see
@@ -372,10 +373,10 @@ class Panels(commands.Cog):
         assert interaction.guild is not None
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
             return
         if len(panel.get("options", [])) >= 25:
-            await interaction.response.send_message(embed=ui.error("Panel full", "A dropdown can hold at most 25 options."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Panel full", "A dropdown can hold at most 25 options."), ephemeral=True)
             return
 
         await storage.add_panel_option(
@@ -391,7 +392,7 @@ class Panels(commands.Cog):
         panel = await storage.get_panel(interaction.guild.id, key)
         updated = await self._sync_published(interaction.guild, key, panel) if panel else 0
         await interaction.response.send_message(
-            embed=ui.success("Option added", f"Added **{label}** to panel `{key}`.{self._sync_note(updated)}"),
+            view=ui.success("Option added", f"Added **{label}** to panel `{key}`.{self._sync_note(updated)}"),
             ephemeral=True,
         )
 
@@ -404,19 +405,19 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
             return
 
         match = next((o for o in panel.get("options", []) if o["label"].lower() == label.lower()), None)
         if match is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No option labeled **{label}** on that panel."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No option labeled **{label}** on that panel."), ephemeral=True)
             return
 
         await storage.remove_panel_option(interaction.guild.id, key, match["key"])
         panel = await storage.get_panel(interaction.guild.id, key)
         updated = await self._sync_published(interaction.guild, key, panel) if panel else 0
         await interaction.response.send_message(
-            embed=ui.success("Option removed", f"Removed **{label}** from panel `{key}`.{self._sync_note(updated)}"),
+            view=ui.success("Option removed", f"Removed **{label}** from panel `{key}`.{self._sync_note(updated)}"),
             ephemeral=True,
         )
 
@@ -433,7 +434,7 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
             return
 
         new_title = title if title else panel["title"]
@@ -455,13 +456,13 @@ class Panels(commands.Cog):
         assert interaction.guild is not None
         ok = await storage.update_panel(interaction.guild.id, key, title=title, description=description, footer=footer)
         if not ok:
-            await interaction.response.send_message(embed=ui.error("Not found", f"Panel `{key}` no longer exists."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"Panel `{key}` no longer exists."), ephemeral=True)
             return
 
         panel = await storage.get_panel(interaction.guild.id, key)
         updated = await self._sync_published(interaction.guild, key, panel) if panel else 0
         await interaction.response.send_message(
-            embed=ui.success("Panel updated", f"Panel `{key}` was updated.{self._sync_note(updated)}"),
+            view=ui.success("Panel updated", f"Panel `{key}` was updated.{self._sync_note(updated)}"),
             ephemeral=True,
         )
 
@@ -490,12 +491,12 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
             return
 
         match = next((o for o in panel.get("options", []) if o["label"].lower() == label.lower()), None)
         if match is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No option labeled **{label}** on that panel."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No option labeled **{label}** on that panel."), ephemeral=True)
             return
 
         final_label = new_label if new_label else match["label"]
@@ -547,13 +548,13 @@ class Panels(commands.Cog):
             response_body=response,
         )
         if not ok:
-            await interaction.response.send_message(embed=ui.error("Not found", "That option no longer exists on this panel."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", "That option no longer exists on this panel."), ephemeral=True)
             return
 
         panel = await storage.get_panel(interaction.guild.id, key)
         updated = await self._sync_published(interaction.guild, key, panel) if panel else 0
         await interaction.response.send_message(
-            embed=ui.success("Option updated", f"Updated **{label}** on panel `{key}`.{self._sync_note(updated)}"),
+            view=ui.success("Option updated", f"Updated **{label}** on panel `{key}`.{self._sync_note(updated)}"),
             ephemeral=True,
         )
 
@@ -566,10 +567,10 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         deleted = await storage.delete_panel(interaction.guild.id, key)
         if not deleted:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
             return
         await interaction.response.send_message(
-            embed=ui.success("Panel deleted", f"Panel `{key}` was deleted. Already-published messages for it will stop working."),
+            view=ui.success("Panel deleted", f"Panel `{key}` was deleted. Already-published messages for it will stop working."),
             ephemeral=True,
         )
 
@@ -583,7 +584,7 @@ class Panels(commands.Cog):
             key = name.strip().lower().replace(" ", "-")
             panel = await storage.get_panel(interaction.guild.id, key)
             if panel is None:
-                await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
+                await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`."), ephemeral=True)
                 return
             options = panel.get("options", [])
             if options:
@@ -591,17 +592,17 @@ class Panels(commands.Cog):
             else:
                 lines = "No options yet — add one with `/panel-add-option`."
             await interaction.response.send_message(
-                embed=ui.info(f"Panel: {key}", f"**Title:** {panel['title']}\n**Options ({len(options)}):**\n{lines}"),
+                view=ui.info(f"Panel: {key}", f"**Title:** {panel['title']}\n**Options ({len(options)}):**\n{lines}"),
                 ephemeral=True,
             )
             return
 
         panels = await storage.list_panels(interaction.guild.id)
         if not panels:
-            await interaction.response.send_message(embed=ui.info("No panels yet", "Create one with `/panel-create`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.info("No panels yet", "Create one with `/panel-create`."), ephemeral=True)
             return
         lines = "\n".join(f"• `{key}` — {len(p.get('options', []))} option(s)" for key, p in panels.items())
-        await interaction.response.send_message(embed=ui.info("Configured panels", lines), ephemeral=True)
+        await interaction.response.send_message(view=ui.info("Configured panels", lines), ephemeral=True)
 
     @app_commands.command(name="panel-publish", description="Post a configured panel in a channel.")
     @app_commands.describe(name="The panel's internal name", channel="Where to post it")
@@ -613,24 +614,23 @@ class Panels(commands.Cog):
         key = name.strip().lower().replace(" ", "-")
         panel = await storage.get_panel(interaction.guild.id, key)
         if panel is None:
-            await interaction.response.send_message(embed=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", f"No panel named `{key}`. Check `/panel-list`."), ephemeral=True)
             return
         if not panel.get("options"):
-            await interaction.response.send_message(embed=ui.error("No options yet", "Add at least one option with `/panel-add-option` before publishing."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("No options yet", "Add at least one option with `/panel-add-option` before publishing."), ephemeral=True)
             return
 
-        panel_view = PanelView(self, key, panel)
         try:
-            message = await channel.send(embed=panel_view.embed, view=panel_view)
+            message = await channel.send(view=PanelView(self, key, panel))
         except discord.Forbidden:
-            await interaction.response.send_message(embed=ui.error("Missing permissions", f"I can't post in {channel.mention}."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Missing permissions", f"I can't post in {channel.mention}."), ephemeral=True)
             return
         except discord.HTTPException as exc:
-            await interaction.response.send_message(embed=ui.error("Couldn't publish", str(exc)), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Couldn't publish", str(exc)), ephemeral=True)
             return
 
         await storage.add_published_message(interaction.guild.id, key, channel.id, message.id)
-        await interaction.response.send_message(embed=ui.success("Panel published", f"`{key}` was posted in {channel.mention}."), ephemeral=True)
+        await interaction.response.send_message(view=ui.success("Panel published", f"`{key}` was posted in {channel.mention}."), ephemeral=True)
 
     # -------------------------------------------------- selection handling
 
@@ -640,37 +640,37 @@ class Panels(commands.Cog):
             return
 
         if option_key == "__none__":
-            await interaction.response.send_message(embed=ui.error("Not configured", "This panel has no options yet."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not configured", "This panel has no options yet."), ephemeral=True)
             return
 
         panel = await storage.get_panel(guild.id, panel_name)
         if panel is None:
             await interaction.response.send_message(
-                embed=ui.error("Panel unavailable", "This panel no longer exists."), ephemeral=True
+                view=ui.error("Panel unavailable", "This panel no longer exists."), ephemeral=True
             )
             return
 
         option = next((o for o in panel.get("options", []) if o["key"] == option_key), None)
         if option is None:
             await interaction.response.send_message(
-                embed=ui.error("Option unavailable", "That option was removed since this panel was posted."), ephemeral=True
+                view=ui.error("Option unavailable", "That option was removed since this panel was posted."), ephemeral=True
             )
             return
 
         # Ephemeral = only the member who picked this sees it; nobody
         # else in the channel gets a message or notification.
         await interaction.response.send_message(
-            embed=ui.plain(option["response_title"], option["response_body"]),
+            view=ui.plain(option["response_title"], option["response_body"]),
             ephemeral=True,
         )
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        embed = _friendly_error(error)
+        view = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(embed=embed, ephemeral=True)
+                await interaction.followup.send(view=view, ephemeral=True)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 

@@ -17,7 +17,7 @@ log = logging.getLogger("bot.giveaways")
 GIVEAWAY_ENTER_ID = "giveaway:enter"
 
 
-def _giveaway_card(giveaway: dict, *, ended: bool = False, winners_text: str | None = None) -> ui.PersistentView:
+def _giveaway_card(giveaway: dict, *, ended: bool = False, winners_text: str | None = None) -> discord.ui.LayoutView:
     end_ts = int(dt.datetime.fromisoformat(giveaway["ends_at"]).timestamp())
     entries = len(giveaway.get("entries", []))
 
@@ -33,10 +33,12 @@ def _giveaway_card(giveaway: dict, *, ended: bool = False, winners_text: str | N
         f"**Hosted by:** <@{giveaway['host_id']}>\n"
         f"**Entries:** {entries}"
     )
-    view = ui.PersistentView(timeout=None)
-    view.embed = ui.build_embed(title=title_text, description=body)
+    items: list[discord.ui.Item] = ui.title_and_body(title_text, body)
     if not ended:
-        view.add_item(GiveawayEnterButton())
+        items.append(discord.ui.ActionRow(GiveawayEnterButton()))
+
+    view = ui.PersistentView(timeout=None)
+    view.add_item(ui.container(*items))
     return view
 
 
@@ -50,19 +52,18 @@ class GiveawayEnterButton(discord.ui.Button):
             return
         giveaway = await storage.get_giveaway(guild.id, interaction.message.id)
         if giveaway is None or giveaway.get("ended"):
-            await interaction.response.send_message(embed=ui.error("Giveaway unavailable", "This giveaway has ended or no longer exists."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Giveaway unavailable", "This giveaway has ended or no longer exists."), ephemeral=True)
             return
 
         added = await storage.add_giveaway_entry(guild.id, interaction.message.id, interaction.user.id)
         if not added:
-            await interaction.response.send_message(embed=ui.info("Already entered", "You're already in this giveaway — good luck!"), ephemeral=True)
+            await interaction.response.send_message(view=ui.info("Already entered", "You're already in this giveaway — good luck!"), ephemeral=True)
             return
 
         giveaway = await storage.get_giveaway(guild.id, interaction.message.id)
-        await interaction.response.send_message(embed=ui.success("Entered!", f"You're in for **{giveaway['prize']}**. Good luck!"), ephemeral=True)
-        card = _giveaway_card(giveaway)
+        await interaction.response.send_message(view=ui.success("Entered!", f"You're in for **{giveaway['prize']}**. Good luck!"), ephemeral=True)
         try:
-            await interaction.message.edit(embed=card.embed, view=card)
+            await interaction.message.edit(view=_giveaway_card(giveaway))
         except discord.HTTPException:
             pass
 
@@ -74,7 +75,7 @@ class GenericGiveawayView(ui.PersistentView):
 
     def __init__(self) -> None:
         super().__init__(timeout=None)
-        self.add_item(GiveawayEnterButton())
+        self.add_item(ui.container(discord.ui.TextDisplay("​"), discord.ui.ActionRow(GiveawayEnterButton())))
 
 
 class Giveaways(commands.Cog):
@@ -125,12 +126,12 @@ class Giveaways(commands.Cog):
         try:
             delta = parse_duration(duration)
         except DurationError as exc:
-            await interaction.response.send_message(embed=ui.error("Invalid duration", str(exc)), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid duration", str(exc)), ephemeral=True)
             return
 
         target = channel or interaction.channel
         if not isinstance(target, discord.TextChannel):
-            await interaction.response.send_message(embed=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
             return
 
         ends_at = dt.datetime.now(dt.timezone.utc) + delta
@@ -144,15 +145,14 @@ class Giveaways(commands.Cog):
             "ended": False,
         }
 
-        card = _giveaway_card(giveaway)
         try:
-            msg = await target.send(embed=card.embed, view=card)
+            msg = await target.send(view=_giveaway_card(giveaway))
         except discord.Forbidden:
-            await interaction.response.send_message(embed=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
             return
 
         await storage.add_giveaway(interaction.guild.id, msg.id, giveaway)
-        await interaction.response.send_message(embed=ui.success("Giveaway started", f"Posted in {target.mention}."), ephemeral=True)
+        await interaction.response.send_message(view=ui.success("Giveaway started", f"Posted in {target.mention}."), ephemeral=True)
 
     @app_commands.command(name="giveaway-end", description="End a giveaway early and draw winner(s) now.")
     @app_commands.describe(message_id="The giveaway message's ID")
@@ -163,19 +163,19 @@ class Giveaways(commands.Cog):
         try:
             mid = int(message_id)
         except ValueError:
-            await interaction.response.send_message(embed=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
             return
 
         giveaway = await storage.get_giveaway(interaction.guild.id, mid)
         if giveaway is None:
-            await interaction.response.send_message(embed=ui.error("Not found", "No giveaway with that message ID."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", "No giveaway with that message ID."), ephemeral=True)
             return
         if giveaway.get("ended"):
-            await interaction.response.send_message(embed=ui.warn("Already ended", "That giveaway already ended."), ephemeral=True)
+            await interaction.response.send_message(view=ui.warn("Already ended", "That giveaway already ended."), ephemeral=True)
             return
 
         await self._end_giveaway(interaction.guild.id, mid)
-        await interaction.response.send_message(embed=ui.success("Giveaway ended", "Winners have been drawn."), ephemeral=True)
+        await interaction.response.send_message(view=ui.success("Giveaway ended", "Winners have been drawn."), ephemeral=True)
 
     @app_commands.command(name="giveaway-reroll", description="Reroll winner(s) for a giveaway that already ended.")
     @app_commands.describe(message_id="The giveaway message's ID")
@@ -186,20 +186,20 @@ class Giveaways(commands.Cog):
         try:
             mid = int(message_id)
         except ValueError:
-            await interaction.response.send_message(embed=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
             return
 
         giveaway = await storage.get_giveaway(interaction.guild.id, mid)
         if giveaway is None:
-            await interaction.response.send_message(embed=ui.error("Not found", "No giveaway with that message ID."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Not found", "No giveaway with that message ID."), ephemeral=True)
             return
         if not giveaway.get("ended"):
-            await interaction.response.send_message(embed=ui.error("Still running", "End the giveaway first with `/giveaway-end`."), ephemeral=True)
+            await interaction.response.send_message(view=ui.error("Still running", "End the giveaway first with `/giveaway-end`."), ephemeral=True)
             return
 
         entries = giveaway.get("entries", [])
         if not entries:
-            await interaction.response.send_message(embed=ui.warn("No entries", "There were no entries to reroll from."), ephemeral=True)
+            await interaction.response.send_message(view=ui.warn("No entries", "There were no entries to reroll from."), ephemeral=True)
             return
 
         picks = random.sample(entries, k=min(giveaway["winners"], len(entries)))
@@ -207,14 +207,17 @@ class Giveaways(commands.Cog):
 
         channel = interaction.guild.get_channel(giveaway["channel_id"])
         if isinstance(channel, discord.TextChannel):
+            reroll_view = discord.ui.LayoutView(timeout=None)
             reroll_title = f"🎉 Giveaway reroll: {giveaway['prize']}"
-            reroll_embed = ui.build_embed(title=reroll_title, description=f"New winner(s): {winners_text}")
+            reroll_view.add_item(ui.container(
+                *ui.title_and_body(reroll_title, f"New winner(s): {winners_text}")
+            ))
             try:
-                await channel.send(embed=reroll_embed, allowed_mentions=discord.AllowedMentions(users=True))
+                await channel.send(view=reroll_view, allowed_mentions=discord.AllowedMentions(users=True))
             except discord.HTTPException:
                 pass
 
-        await interaction.response.send_message(embed=ui.success("Rerolled", f"New winner(s): {winners_text}"), ephemeral=True)
+        await interaction.response.send_message(view=ui.success("Rerolled", f"New winner(s): {winners_text}"), ephemeral=True)
 
     # -------------------------------------------------- internals
 
@@ -239,29 +242,29 @@ class Giveaways(commands.Cog):
 
         try:
             message = await channel.fetch_message(message_id)
-            card = _giveaway_card(giveaway, ended=True, winners_text=winners_text)
-            await message.edit(embed=card.embed, view=card)
+            await message.edit(view=_giveaway_card(giveaway, ended=True, winners_text=winners_text))
         except discord.HTTPException:
             pass
 
+        announce_view = discord.ui.LayoutView(timeout=None)
         end_title = f"🎉 Giveaway ended: {giveaway['prize']}"
         if picks:
             body_text = f"Congratulations {winners_text}! You won **{giveaway['prize']}**."
         else:
             body_text = "Nobody entered, so no winner could be drawn."
-        announce_embed = ui.build_embed(title=end_title, description=body_text)
+        announce_view.add_item(ui.container(*ui.title_and_body(end_title, body_text)))
         try:
-            await channel.send(embed=announce_embed, allowed_mentions=discord.AllowedMentions(users=True))
+            await channel.send(view=announce_view, allowed_mentions=discord.AllowedMentions(users=True))
         except discord.HTTPException:
             pass
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        embed = _friendly_error(error)
+        view = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(embed=embed, ephemeral=True)
+                await interaction.followup.send(view=view, ephemeral=True)
             else:
-                await interaction.response.send_message(embed=embed, ephemeral=True)
+                await interaction.response.send_message(view=view, ephemeral=True)
         except discord.HTTPException:
             pass
 

@@ -123,26 +123,26 @@ async def on_app_command_error(interaction: discord.Interaction, error: app_comm
         # up as duplicate "Unhandled app command error" tracebacks.
         return
 
-    embed: discord.Embed
+    view: discord.ui.LayoutView
     if isinstance(error, app_commands.MissingPermissions):
         perms = ", ".join(error.missing_permissions)
-        embed = ui.error("Missing permissions", f"You need: `{perms}`.")
+        view = ui.error("Missing permissions", f"You need: `{perms}`.")
     elif isinstance(error, app_commands.BotMissingPermissions):
         perms = ", ".join(error.missing_permissions)
-        embed = ui.error("I'm missing permissions", f"I need: `{perms}`.")
+        view = ui.error("I'm missing permissions", f"I need: `{perms}`.")
     elif isinstance(error, app_commands.NoPrivateMessage):
-        embed = ui.error("Server only", "This command only works inside a server.")
+        view = ui.error("Server only", "This command only works inside a server.")
     elif isinstance(error, app_commands.CommandOnCooldown):
-        embed = ui.error("Slow down", f"Try again in {error.retry_after:.1f}s.")
+        view = ui.error("Slow down", f"Try again in {error.retry_after:.1f}s.")
     else:
         log.exception("Unhandled app command error", exc_info=error)
-        embed = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
+        view = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
 
     try:
         if interaction.response.is_done():
-            await interaction.followup.send(embed=embed, ephemeral=True)
+            await interaction.followup.send(view=view, ephemeral=True)
         else:
-            await interaction.response.send_message(embed=embed, ephemeral=True)
+            await interaction.response.send_message(view=view, ephemeral=True)
     except discord.HTTPException:
         pass
 
@@ -151,7 +151,7 @@ async def on_app_command_error(interaction: discord.Interaction, error: app_comm
 async def sync_command(interaction: discord.Interaction) -> None:
     is_owner = interaction.user.id in config.OWNER_IDS or await bot.is_owner(interaction.user)  # type: ignore[arg-type]
     if not is_owner:
-        await interaction.response.send_message(embed=ui.error("Not allowed", "Only the bot owner can run this."), ephemeral=True)
+        await interaction.response.send_message(view=ui.error("Not allowed", "Only the bot owner can run this."), ephemeral=True)
         return
 
     await interaction.response.defer(ephemeral=True)
@@ -164,7 +164,7 @@ async def sync_command(interaction: discord.Interaction) -> None:
             synced = await bot.tree.sync()
     except discord.Forbidden:
         await interaction.followup.send(
-            embed=ui.error(
+            view=ui.error(
                 "Sync rejected (Missing Access)",
                 "The bot was likely invited without the `applications.commands` "
                 "OAuth2 scope, or DEV_GUILD_ID doesn't match this server. "
@@ -174,7 +174,7 @@ async def sync_command(interaction: discord.Interaction) -> None:
             ephemeral=True,
         )
         return
-    await interaction.followup.send(embed=ui.success("Synced", f"Synced **{len(synced)}** command(s)."), ephemeral=True)
+    await interaction.followup.send(view=ui.success("Synced", f"Synced **{len(synced)}** command(s)."), ephemeral=True)
 
 
 def main() -> None:
