@@ -28,11 +28,11 @@ BRAND_COLOR = discord.Color(BRAND_HEX)
 BRAND_TAGLINE: str | None = None
 
 # Thin gray horizontal line shown in every embed card. Normal embeds have
-# no native separator component, so a line of box-drawing characters in
-# subtext gives the same subtle divider as the reference cards. Long enough
-# to span most of the card width, short enough not to wrap on phones.
-DIVIDER_WIDTH = 40
-DIVIDER = "-# " + "─" * DIVIDER_WIDTH
+# no native separator component, so a line of solid box-drawing characters
+# in subtext gives a continuous divider that spans most of the card width,
+# close to the reference cards.
+DIVIDER_WIDTH = 46
+DIVIDER = "-# " + "━" * DIVIDER_WIDTH
 EMBED_TOTAL_LIMIT = 6000
 
 
