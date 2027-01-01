@@ -328,22 +328,22 @@ class EmbedMenus(commands.Cog):
         except discord.HTTPException:
             return
         try:
-            view = await action()
+            result = await action()
         except EmbedError as exc:
-            view = ui.error("Embed setup error", str(exc))
+            result = ui.error("Embed setup error", str(exc))
         except discord.Forbidden:
-            view = ui.error("Missing permissions", "I do not have permission to do that.")
+            result = ui.error("Missing permissions", "I do not have permission to do that.")
         except discord.HTTPException as exc:
             log.warning("Embed command Discord error in guild %s: %s", interaction.guild_id, exc)
-            view = ui.error(
+            result = ui.error(
                 "Discord error",
                 "Discord rejected that action. Check my channel permissions and try again.",
             )
         except Exception:
             log.exception("Embed command failed in guild %s", interaction.guild_id)
-            view = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
+            result = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
         try:
-            await interaction.followup.send(view=view, ephemeral=True)
+            await interaction.followup.send(**ui.card_kwargs(result), ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -354,7 +354,7 @@ class EmbedMenus(commands.Cog):
         name="Unique name: letters, numbers, hyphens and underscores",
         title="Optional main embed title. Leave empty for no title; use ## in the description for a large heading.",
         description="Main embed description. Use \\n for a new line. Supports ## headings.",
-        color="Hex code (#5865F2) or color name (blurple). Default: blurple.",
+        color="Hex code (#6D28D9) or color name (purple). Default: purple.",
         footer="Small footer text. Use \\n for a new line.",
         thumbnail="Optional thumbnail image URL",
         image="Optional large image URL",
@@ -787,7 +787,7 @@ class EmbedMenus(commands.Cog):
             buttons = current.get("buttons", [])
             if not buttons:
                 await interaction.response.send_message(
-                    view=ui.warn(
+                    embed=ui.warn(
                         "No buttons yet",
                         f"**{current['name']}** has no main buttons yet. Add one with "
                         f"`/embed button add embed:{current['name']} ...`, then preview again.",
@@ -809,7 +809,7 @@ class EmbedMenus(commands.Cog):
         except EmbedError as exc:
             try:
                 await interaction.response.send_message(
-                    view=ui.error("Embed setup error", str(exc)), ephemeral=True
+                    embed=ui.error("Embed setup error", str(exc)), ephemeral=True
                 )
             except discord.HTTPException:
                 pass
@@ -1743,12 +1743,12 @@ class EmbedMenus(commands.Cog):
     # ------------------------------------------------------------ button handling
 
     async def _menu_error(self, interaction: discord.Interaction, message: str) -> None:
-        view = ui.error("Menu error", message)
+        embed = ui.error("Menu error", message)
         try:
             if interaction.response.is_done():
-                await interaction.edit_original_response(content=None, embed=None, view=view)
+                await interaction.edit_original_response(content=None, embed=embed, view=None)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -1925,12 +1925,12 @@ class EmbedMenus(commands.Cog):
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 

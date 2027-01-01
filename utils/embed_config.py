@@ -120,7 +120,7 @@ BUTTON_STYLE_ALIASES = {
 BUTTON_STYLE_NAMES = {1: "Primary", 2: "Secondary", 3: "Success", 4: "Danger"}
 
 DEFAULTS = {
-    "COLOR": 0x5865F2,
+    "COLOR": 0x6D28D9,
     "MAIN_STYLE": 1,
     "OPTION_STYLE": 1,
     "PLAN_STYLE": 3,

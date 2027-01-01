@@ -60,15 +60,15 @@ class Polls(commands.Cog):
     ) -> None:
         options = [o for o in [option1, option2, option3, option4, option5, option6, option7, option8, option9, option10] if o]
         if len(options) < 2:
-            await interaction.response.send_message(view=ui.error("Need more options", "A poll needs at least 2 options."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Need more options", "A poll needs at least 2 options."), ephemeral=True)
             return
         if len(set(o.strip().lower() for o in options)) != len(options):
-            await interaction.response.send_message(view=ui.error("Duplicate options", "Each option must be different."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Duplicate options", "Each option must be different."), ephemeral=True)
             return
 
         target = channel or interaction.channel
         if not isinstance(target, discord.TextChannel):
-            await interaction.response.send_message(view=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
             return
 
         native_poll = discord.Poll(
@@ -82,13 +82,13 @@ class Polls(commands.Cog):
         try:
             await target.send(poll=native_poll)
         except discord.Forbidden:
-            await interaction.response.send_message(view=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
             return
         except discord.HTTPException as exc:
-            await interaction.response.send_message(view=ui.error("Couldn't post poll", str(exc)), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Couldn't post poll", str(exc)), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ui.success("Poll posted", f"Posted in {target.mention}, running for {duration_hours}h."), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Poll posted", f"Posted in {target.mention}, running for {duration_hours}h."), ephemeral=True)
 
     @app_commands.command(name="poll-end", description="End a poll early and finalize the results.")
     @app_commands.describe(message_id="The poll message's ID", channel="Channel the poll was posted in (defaults to this channel)")
@@ -97,42 +97,42 @@ class Polls(commands.Cog):
     async def poll_end(self, interaction: discord.Interaction, message_id: str, channel: discord.TextChannel | None = None) -> None:
         target = channel or interaction.channel
         if not isinstance(target, discord.TextChannel):
-            await interaction.response.send_message(view=ui.error("Can't do that here", "Pick a normal text channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Can't do that here", "Pick a normal text channel."), ephemeral=True)
             return
         try:
             mid = int(message_id)
         except ValueError:
-            await interaction.response.send_message(view=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Invalid ID", "That doesn't look like a valid message ID."), ephemeral=True)
             return
 
         try:
             message = await target.fetch_message(mid)
         except discord.NotFound:
-            await interaction.response.send_message(view=ui.error("Not found", "No message with that ID in that channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not found", "No message with that ID in that channel."), ephemeral=True)
             return
         except discord.HTTPException as exc:
-            await interaction.response.send_message(view=ui.error("Couldn't fetch message", str(exc)), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Couldn't fetch message", str(exc)), ephemeral=True)
             return
 
         if message.poll is None:
-            await interaction.response.send_message(view=ui.error("Not a poll", "That message doesn't have a poll attached."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not a poll", "That message doesn't have a poll attached."), ephemeral=True)
             return
 
         try:
             await message.poll.end()
         except discord.HTTPException as exc:
-            await interaction.response.send_message(view=ui.error("Couldn't end poll", str(exc)), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Couldn't end poll", str(exc)), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ui.success("Poll ended", "Results are now finalized on the original message."), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Poll ended", "Results are now finalized on the original message."), ephemeral=True)
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 

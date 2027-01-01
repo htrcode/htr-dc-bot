@@ -55,7 +55,8 @@ class ConfirmBroadcastButton(discord.ui.Button):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(
-            view=ui.info("Broadcast started", "Sending in the background — progress updates will be DM'd to you here.")
+            embed=ui.info("Broadcast started", "Sending in the background — progress updates will be DM'd to you here."),
+            view=None,
         )
         assert interaction.guild is not None
         asyncio.create_task(self.cog.run_broadcast(interaction.guild, interaction.user, self.view_kwargs))
@@ -66,26 +67,24 @@ class CancelBroadcastButton(discord.ui.Button):
         super().__init__(label="Cancel", style=discord.ButtonStyle.secondary, emoji="✖️", custom_id=BROADCAST_CANCEL_ID)
 
     async def callback(self, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(view=ui.info("Cancelled", "No messages were sent."))
+        await interaction.response.edit_message(embed=ui.info("Cancelled", "No messages were sent."), view=None)
 
 
 class ConfirmBroadcastView(ui.PersistentView):
     def __init__(self, cog: "Broadcast", *, member_count: int, view_kwargs: dict) -> None:
         super().__init__(timeout=120)
         eta_minutes = round((member_count * DM_DELAY_SECONDS) / 60, 1)
-        container = discord.ui.Container(
-            *ui.title_and_body(
-                "⚠️ Send a DM to every member?",
+        self.embed = ui.build_embed(
+            title="⚠️ Send a DM to every member?",
+            description=(
                 f"This will attempt to message roughly **{member_count}** member(s) "
                 f"(bots are skipped). It's rate-limited to avoid Discord flagging the bot, "
                 f"so it'll take about **{eta_minutes} min**. You'll get progress updates by DM.\n\n"
-                f"This can't be undone once started.",
-                level="###",
+                f"This can't be undone once started."
             ),
-            discord.ui.Separator(),
-            discord.ui.ActionRow(ConfirmBroadcastButton(cog, view_kwargs), CancelBroadcastButton()),
         )
-        self.add_item(container)
+        self.add_item(ConfirmBroadcastButton(cog, view_kwargs))
+        self.add_item(CancelBroadcastButton())
 
 
 class Broadcast(commands.Cog):
@@ -137,7 +136,7 @@ class Broadcast(commands.Cog):
             ("extra_link_1_url", extra_link_1_url), ("extra_link_2_url", extra_link_2_url),
         ):
             if not ui.is_valid_url(url):
-                await interaction.response.send_message(view=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
+                await interaction.response.send_message(embed=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
                 return
 
         links: list[tuple[str, str]] = []
@@ -166,8 +165,10 @@ class Broadcast(commands.Cog):
     async def show_confirmation(self, interaction: discord.Interaction, view_kwargs: dict) -> None:
         assert interaction.guild is not None
         member_count = sum(1 for m in interaction.guild.members if not m.bot) or interaction.guild.member_count or 0
+        confirm_view = ConfirmBroadcastView(self, member_count=member_count, view_kwargs=view_kwargs)
         await interaction.response.send_message(
-            view=ConfirmBroadcastView(self, member_count=member_count, view_kwargs=view_kwargs),
+            embed=confirm_view.embed,
+            view=confirm_view,
             ephemeral=True,
         )
 
@@ -180,9 +181,9 @@ class Broadcast(commands.Cog):
                 if member.bot:
                     continue
                 total += 1
-                card = ui.RichCardView(**view_kwargs)
+                card_embed, card_view = ui.rich_card(**view_kwargs)
                 try:
-                    await member.send(view=card)
+                    await member.send(embed=card_embed, view=card_view)
                     sent += 1
                 except discord.Forbidden:
                     closed_dms += 1
@@ -192,7 +193,8 @@ class Broadcast(commands.Cog):
                         retry_after = getattr(exc, "retry_after", 5) or 5
                         await asyncio.sleep(retry_after + 1)
                         try:
-                            await member.send(view=ui.RichCardView(**view_kwargs))
+                            retry_embed, retry_view = ui.rich_card(**view_kwargs)
+                            await member.send(embed=retry_embed, view=retry_view)
                             sent += 1
                         except discord.HTTPException:
                             failed += 1
@@ -217,19 +219,19 @@ class Broadcast(commands.Cog):
         ))
 
     @staticmethod
-    async def _notify(user: discord.abc.User, view: discord.ui.LayoutView) -> None:
+    async def _notify(user: discord.abc.User, embed: discord.Embed) -> None:
         try:
-            await user.send(view=view)
+            await user.send(embed=embed)
         except discord.HTTPException:
             log.warning("Couldn't DM broadcast progress to %s", user)
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 

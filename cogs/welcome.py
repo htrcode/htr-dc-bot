@@ -67,7 +67,7 @@ class Welcome(commands.Cog):
             return
 
         links = [(l.get("label") or "Link", l["url"]) for l in (g.get("welcome_links") or []) if l.get("url")]
-        items = ui.rich_card_items(
+        embed, view = ui.rich_card(
             title=_apply_placeholders(g.get("welcome_title"), member),
             description=_apply_placeholders(g.get("welcome_description"), member),
             author_name=_apply_placeholders(g.get("welcome_author_name"), member) or None,
@@ -78,14 +78,15 @@ class Welcome(commands.Cog):
             footer_icon=g.get("welcome_footer_icon"),
             links=links,
         )
-        if g.get("welcome_ping", True):
-            items.insert(0, discord.ui.TextDisplay(member.mention))
-
-        view = discord.ui.LayoutView(timeout=None)
-        view.add_item(discord.ui.Container(*items))
+        content = member.mention if g.get("welcome_ping", True) else None
 
         try:
-            await channel.send(view=view, allowed_mentions=discord.AllowedMentions(users=True))
+            await channel.send(
+                content=content,
+                embed=embed,
+                view=view,
+                allowed_mentions=discord.AllowedMentions(users=True),
+            )
         except discord.HTTPException:
             log.warning("Failed to send welcome message in guild %s", member.guild.id)
 
@@ -102,7 +103,7 @@ class Welcome(commands.Cog):
         assert interaction.guild is not None
         await storage.update_guild(interaction.guild.id, welcome_channel=channel.id, welcome_ping=ping)
         await interaction.response.send_message(
-            view=ui.success("Welcome channel set", f"New members will be greeted in {channel.mention}.\nUse `/welcome-message` to set what it says, and `/welcome-test` to preview it."),
+            embed=ui.success("Welcome channel set", f"New members will be greeted in {channel.mention}.\nUse `/welcome-message` to set what it says, and `/welcome-test` to preview it."),
             ephemeral=True,
         )
 
@@ -157,7 +158,7 @@ class Welcome(commands.Cog):
             ("link1_url", link1_url), ("link2_url", link2_url), ("link3_url", link3_url),
         ):
             if not ui.is_valid_url(url):
-                await interaction.response.send_message(view=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
+                await interaction.response.send_message(embed=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
                 return
 
         links: list[dict] = []
@@ -214,7 +215,7 @@ class Welcome(commands.Cog):
         )
         g = await storage.get_guild(interaction.guild.id)
         note = "Run `/welcome-test` to preview it." if g.get("welcome_channel") else "Run `/welcome-setup` to pick a channel for it — nothing will be posted until you do."
-        await interaction.response.send_message(view=ui.success("Welcome message saved", note), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Welcome message saved", note), ephemeral=True)
 
     @app_commands.command(name="welcome-test", description="Preview the welcome card as if you just joined.")
     @app_commands.checks.has_permissions(administrator=True)
@@ -225,11 +226,11 @@ class Welcome(commands.Cog):
         assert isinstance(member, discord.Member)
         g = await storage.get_guild(interaction.guild.id)
         if not g.get("welcome_title"):
-            await interaction.response.send_message(view=ui.error("Not configured yet", "Run `/welcome-message` first."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not configured yet", "Run `/welcome-message` first."), ephemeral=True)
             return
 
         links = [(l.get("label") or "Link", l["url"]) for l in (g.get("welcome_links") or []) if l.get("url")]
-        items = ui.rich_card_items(
+        embed, view = ui.rich_card(
             title=_apply_placeholders(g.get("welcome_title"), member),
             description=_apply_placeholders(g.get("welcome_description"), member),
             author_name=_apply_placeholders(g.get("welcome_author_name"), member) or None,
@@ -240,18 +241,17 @@ class Welcome(commands.Cog):
             footer_icon=g.get("welcome_footer_icon"),
             links=links,
         )
-        items.insert(0, discord.ui.TextDisplay("-# Preview — only you can see this"))
-        view = discord.ui.LayoutView(timeout=None)
-        view.add_item(discord.ui.Container(*items))
-        await interaction.response.send_message(view=view, ephemeral=True)
+        await interaction.response.send_message(
+            content="Preview — only you can see this", embed=embed, view=view, ephemeral=True
+        )
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 

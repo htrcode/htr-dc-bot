@@ -126,32 +126,26 @@ class TicketTypeSelect(discord.ui.Select):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if self.values[0] == "__none__":
-            await interaction.response.send_message(view=ui.error("Not configured", "No ticket types are set up yet."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not configured", "No ticket types are set up yet."), ephemeral=True)
             return
         await interaction.response.send_modal(TicketReasonModal(self.cog, type_key=self.values[0]))
 
 
-def _build_panel_view(cog: "Tickets", g: dict) -> discord.ui.LayoutView:
+def _build_panel_view(cog: "Tickets", g: dict) -> ui.PersistentView:
     """Builds the panel card from whatever is currently configured for
     the guild — used both when publishing and when re-registering
     persistent views on startup."""
-    items: list[discord.ui.Item] = ui.title_and_body(
-        g.get("ticket_panel_title") or "🎫 Need a hand?",
-        g.get("ticket_panel_description") or "",
+    view = ui.PersistentView(timeout=None)
+    view.embed = ui.build_embed(
+        title=g.get("ticket_panel_title") or "🎫 Need a hand?",
+        description=g.get("ticket_panel_description") or "",
+        footer=g.get("ticket_panel_footer"),
     )
-    if g.get("ticket_panel_footer"):
-        if not isinstance(items[-1], discord.ui.Separator):
-            items.append(discord.ui.Separator())
-        items.append(discord.ui.TextDisplay(f"-# {g['ticket_panel_footer']}"))
-
     ticket_types = g.get("ticket_types") or []
     if ticket_types:
-        items.append(discord.ui.ActionRow(TicketTypeSelect(cog, ticket_types)))
+        view.add_item(TicketTypeSelect(cog, ticket_types))
     else:
-        items.append(discord.ui.ActionRow(TicketOpenButton(cog)))
-
-    view = ui.PersistentView(timeout=None)
-    view.add_item(discord.ui.Container(*items))
+        view.add_item(TicketOpenButton(cog))
     return view
 
 
@@ -178,11 +172,12 @@ class TicketCloseButton(discord.ui.Button):
 class TicketControlView(ui.PersistentView):
     def __init__(self, cog: "Tickets") -> None:
         super().__init__(timeout=None)
-        container = discord.ui.Container(
-            *ui.title_and_body("Ticket controls", "Staff can claim this ticket or close it once resolved.", level="###"),
-            discord.ui.ActionRow(TicketClaimButton(cog), TicketCloseButton(cog)),
+        self.embed = ui.build_embed(
+            title="Ticket controls",
+            description="Staff can claim this ticket or close it once resolved.",
         )
-        self.add_item(container)
+        self.add_item(TicketClaimButton(cog))
+        self.add_item(TicketCloseButton(cog))
 
 
 # ------------------------------------------------------------------ close confirmation (short-lived, not persistent)
@@ -201,17 +196,18 @@ class CancelCloseButton(discord.ui.Button):
         super().__init__(label="Cancel", style=discord.ButtonStyle.secondary, emoji="✖️", custom_id=TICKET_CLOSE_CANCEL_ID)
 
     async def callback(self, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(view=ui.info("Cancelled", "This ticket will stay open."))
+        await interaction.response.edit_message(embed=ui.info("Cancelled", "This ticket will stay open."), view=None)
 
 
 class ConfirmCloseView(ui.PersistentView):
     def __init__(self, cog: "Tickets") -> None:
         super().__init__(timeout=60)
-        container = discord.ui.Container(
-            *ui.title_and_body("Close this ticket?", "A transcript will be saved before the channel is deleted.", level="###"),
-            discord.ui.ActionRow(ConfirmCloseButton(cog), CancelCloseButton()),
+        self.embed = ui.build_embed(
+            title="Close this ticket?",
+            description="A transcript will be saved before the channel is deleted.",
         )
-        self.add_item(container)
+        self.add_item(ConfirmCloseButton(cog))
+        self.add_item(CancelCloseButton())
 
 
 # ------------------------------------------------------------------ cog
@@ -245,7 +241,7 @@ class Tickets(commands.Cog):
             ticket_log_channel=log_channel.id,
         )
         await interaction.response.send_message(
-            view=ui.success(
+            embed=ui.success(
                 "Ticket system configured",
                 f"**Default category:** {category.mention}\n"
                 f"**Default support role:** {support_role.mention}\n"
@@ -290,13 +286,14 @@ class Tickets(commands.Cog):
             if isinstance(channel, discord.TextChannel):
                 try:
                     message = await channel.fetch_message(message_id)
-                    await message.edit(view=_build_panel_view(self, g))
+                    panel_view = _build_panel_view(self, g)
+                    await message.edit(embed=panel_view.embed, view=panel_view)
                     edited_live = True
                 except discord.HTTPException:
                     pass
 
         note = "The live panel message was updated in place." if edited_live else "Run `/ticket-panel` to publish it."
-        await interaction.response.send_message(view=ui.success("Ticket panel text saved", note), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Ticket panel text saved", note), ephemeral=True)
 
     @app_commands.command(name="ticket-menu-add", description="Add a menu option to the ticket panel (e.g. Bug Report) — members pick one to open a ticket.")
     @app_commands.describe(
@@ -330,11 +327,11 @@ class Tickets(commands.Cog):
             log_channel=log_channel.id if log_channel else None,
         )
         if key is None:
-            await interaction.response.send_message(view=ui.error("Menu full", "A ticket panel can hold at most 25 menu options."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Menu full", "A ticket panel can hold at most 25 menu options."), ephemeral=True)
             return
 
         await interaction.response.send_message(
-            view=ui.success(
+            embed=ui.success(
                 "Menu option added",
                 f"Added **{label}** to the ticket panel's menu.\n"
                 f"As soon as you have at least one menu option, `/ticket-panel` shows a dropdown "
@@ -353,11 +350,11 @@ class Tickets(commands.Cog):
         types = await storage.list_ticket_types(interaction.guild.id)
         match = next((t for t in types if t["label"].lower() == label.lower()), None)
         if match is None:
-            await interaction.response.send_message(view=ui.error("Not found", f"No menu option labeled **{label}**."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not found", f"No menu option labeled **{label}**."), ephemeral=True)
             return
         await storage.remove_ticket_type(interaction.guild.id, match["key"])
         await interaction.response.send_message(
-            view=ui.success("Menu option removed", f"Removed **{label}** from the ticket panel's menu.\nRe-publish or edit the panel to update the live message."),
+            embed=ui.success("Menu option removed", f"Removed **{label}** from the ticket panel's menu.\nRe-publish or edit the panel to update the live message."),
             ephemeral=True,
         )
 
@@ -369,12 +366,12 @@ class Tickets(commands.Cog):
         types = await storage.list_ticket_types(interaction.guild.id)
         if not types:
             await interaction.response.send_message(
-                view=ui.info("No menu options configured", "The panel currently shows a single Open Ticket button. Add options with `/ticket-menu-add`."),
+                embed=ui.info("No menu options configured", "The panel currently shows a single Open Ticket button. Add options with `/ticket-menu-add`."),
                 ephemeral=True,
             )
             return
         lines = "\n".join(f"• **{t['label']}** — {t.get('description') or 'no description'}" for t in types)
-        await interaction.response.send_message(view=ui.info(f"Ticket menu options ({len(types)})", lines), ephemeral=True)
+        await interaction.response.send_message(embed=ui.info(f"Ticket menu options ({len(types)})", lines), ephemeral=True)
 
     @app_commands.command(name="ticket-panel", description="Post (or re-post) the ticket panel.")
     @app_commands.describe(channel="Channel to post the panel in (defaults to this channel)")
@@ -386,27 +383,28 @@ class Tickets(commands.Cog):
         has_types = bool(g.get("ticket_types"))
         if not has_types and (not g.get("ticket_category") or not g.get("ticket_support_role")):
             await interaction.response.send_message(
-                view=ui.error("Not configured yet", "Run `/ticket-setup` first so I know where to create tickets."),
+                embed=ui.error("Not configured yet", "Run `/ticket-setup` first so I know where to create tickets."),
                 ephemeral=True,
             )
             return
 
         target = channel or interaction.channel
         if not isinstance(target, discord.TextChannel):
-            await interaction.response.send_message(view=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Can't post here", "Pick a normal text channel."), ephemeral=True)
             return
 
+        panel_view = _build_panel_view(self, g)
         try:
-            msg = await target.send(view=_build_panel_view(self, g))
+            msg = await target.send(embed=panel_view.embed, view=panel_view)
         except discord.Forbidden:
-            await interaction.response.send_message(view=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Missing permissions", f"I can't post in {target.mention}."), ephemeral=True)
             return
         except discord.HTTPException as exc:
-            await interaction.response.send_message(view=ui.error("Couldn't post panel", str(exc)), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Couldn't post panel", str(exc)), ephemeral=True)
             return
 
         await storage.set_ticket_panel_location(interaction.guild.id, channel_id=target.id, message_id=msg.id)
-        await interaction.response.send_message(view=ui.success("Panel posted", f"Posted in {target.mention}."), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Panel posted", f"Posted in {target.mention}."), ephemeral=True)
 
     @app_commands.command(name="ticket-add", description="Add a member to the current ticket.")
     @app_commands.describe(member="The member to add")
@@ -415,10 +413,10 @@ class Tickets(commands.Cog):
         assert interaction.guild is not None
         ticket = await storage.get_ticket(interaction.guild.id, interaction.channel.id)  # type: ignore[union-attr]
         if ticket is None:
-            await interaction.response.send_message(view=ui.error("Not a ticket", "This isn't a ticket channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not a ticket", "This isn't a ticket channel."), ephemeral=True)
             return
         if not await self._is_staff_or_opener(interaction, ticket):
-            await interaction.response.send_message(view=ui.error("Not allowed", "Only staff or the ticket opener can do that."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not allowed", "Only staff or the ticket opener can do that."), ephemeral=True)
             return
 
         channel = interaction.channel
@@ -426,10 +424,10 @@ class Tickets(commands.Cog):
         try:
             await channel.set_permissions(member, view_channel=True, send_messages=True, read_message_history=True)
         except discord.Forbidden:
-            await interaction.response.send_message(view=ui.error("Missing permissions", "I can't edit permissions here."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Missing permissions", "I can't edit permissions here."), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ui.success("Member added", f"{member.mention} can now see this ticket."))
+        await interaction.response.send_message(embed=ui.success("Member added", f"{member.mention} can now see this ticket."))
 
     @app_commands.command(name="ticket-remove", description="Remove a member from the current ticket.")
     @app_commands.describe(member="The member to remove")
@@ -438,10 +436,10 @@ class Tickets(commands.Cog):
         assert interaction.guild is not None
         ticket = await storage.get_ticket(interaction.guild.id, interaction.channel.id)  # type: ignore[union-attr]
         if ticket is None:
-            await interaction.response.send_message(view=ui.error("Not a ticket", "This isn't a ticket channel."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not a ticket", "This isn't a ticket channel."), ephemeral=True)
             return
         if not await self._is_staff_or_opener(interaction, ticket):
-            await interaction.response.send_message(view=ui.error("Not allowed", "Only staff or the ticket opener can do that."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not allowed", "Only staff or the ticket opener can do that."), ephemeral=True)
             return
 
         channel = interaction.channel
@@ -449,17 +447,17 @@ class Tickets(commands.Cog):
         try:
             await channel.set_permissions(member, overwrite=None)
         except discord.Forbidden:
-            await interaction.response.send_message(view=ui.error("Missing permissions", "I can't edit permissions here."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Missing permissions", "I can't edit permissions here."), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ui.success("Member removed", f"{member.mention} can no longer see this ticket."))
+        await interaction.response.send_message(embed=ui.success("Member removed", f"{member.mention} can no longer see this ticket."))
 
     # -------------------------------------------------- core flows
 
     async def create_ticket(self, interaction: discord.Interaction, reason: str, type_key: str | None = None) -> None:
         guild = interaction.guild
         if guild is None:
-            await interaction.response.send_message(view=ui.error("Server only", "This only works inside a server."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Server only", "This only works inside a server."), ephemeral=True)
             return
 
         await interaction.response.defer(ephemeral=True)
@@ -477,21 +475,21 @@ class Tickets(commands.Cog):
         log_channel_id = (ticket_type or {}).get("log_channel") or g.get("ticket_log_channel")
 
         if not category_id or not support_role_id:
-            await interaction.followup.send(view=ui.error("Not configured yet", "The ticket system hasn't been set up on this server."), ephemeral=True)
+            await interaction.followup.send(embed=ui.error("Not configured yet", "The ticket system hasn't been set up on this server."), ephemeral=True)
             return
 
         existing = await storage.user_has_open_ticket(guild.id, interaction.user.id)
         if existing:
             channel = guild.get_channel(existing)
             mention = channel.mention if channel else f"`#{existing}`"
-            await interaction.followup.send(view=ui.warn("Ticket already open", f"You already have an open ticket: {mention}"), ephemeral=True)
+            await interaction.followup.send(embed=ui.warn("Ticket already open", f"You already have an open ticket: {mention}"), ephemeral=True)
             return
 
         category = guild.get_channel(category_id)
         support_role = guild.get_role(support_role_id)
         if not isinstance(category, discord.CategoryChannel) or support_role is None:
             await interaction.followup.send(
-                view=ui.error("Configuration broken", "The configured category or support role no longer exists. Ask an admin to run `/ticket-setup` again."),
+                embed=ui.error("Configuration broken", "The configured category or support role no longer exists. Ask an admin to run `/ticket-setup` again."),
                 ephemeral=True,
             )
             return
@@ -520,11 +518,11 @@ class Tickets(commands.Cog):
             )
         except discord.Forbidden:
             await interaction.followup.send(
-                view=ui.error("Missing permissions", "I don't have permission to create channels in that category."), ephemeral=True
+                embed=ui.error("Missing permissions", "I don't have permission to create channels in that category."), ephemeral=True
             )
             return
         except discord.HTTPException as exc:
-            await interaction.followup.send(view=ui.error("Couldn't create ticket", str(exc)), ephemeral=True)
+            await interaction.followup.send(embed=ui.error("Couldn't create ticket", str(exc)), ephemeral=True)
             return
 
         await storage.add_ticket(guild.id, channel.id, {
@@ -537,33 +535,27 @@ class Tickets(commands.Cog):
             "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         })
 
-        # NOTE: Components V2 messages can't mix a `content` field with
-        # components, so the mention ping lives inside the TextDisplay
-        # itself — allowed_mentions still controls whether it actually pings.
         title_text = f"🎫 Ticket #{number:04d}"
         if type_label:
             title_text += f" • {type_label}"
-        welcome = discord.ui.Container(
-            *ui.title_and_body(
-                title_text,
-                f"{interaction.user.mention} • {support_role.mention}\n\n**Reason:**\n{reason}",
-            ),
+        welcome_embed = ui.build_embed(
+            title=title_text,
+            description=f"{interaction.user.mention} • {support_role.mention}\n\n**Reason:**\n{reason}",
         )
-        combined = discord.ui.LayoutView(timeout=None)
-        combined.add_item(welcome)
         try:
             await channel.send(
-                view=combined,
+                embed=welcome_embed,
                 allowed_mentions=discord.AllowedMentions(users=True, roles=True),
             )
         except discord.HTTPException:
             pass
+        control_view = TicketControlView(self)
         try:
-            await channel.send(view=TicketControlView(self))
+            await channel.send(embed=control_view.embed, view=control_view)
         except discord.HTTPException:
             pass
 
-        await interaction.followup.send(view=ui.success("Ticket created", f"Your ticket is ready: {channel.mention}"), ephemeral=True)
+        await interaction.followup.send(embed=ui.success("Ticket created", f"Your ticket is ready: {channel.mention}"), ephemeral=True)
 
     async def claim_ticket(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
@@ -571,7 +563,7 @@ class Tickets(commands.Cog):
             return
         ticket = await storage.get_ticket(guild.id, interaction.channel.id)  # type: ignore[union-attr]
         if ticket is None:
-            await interaction.response.send_message(view=ui.error("Not a ticket", "This channel isn't tracked as a ticket."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not a ticket", "This channel isn't tracked as a ticket."), ephemeral=True)
             return
 
         g = await storage.get_guild(guild.id)
@@ -579,17 +571,17 @@ class Tickets(commands.Cog):
         member = interaction.user
         assert isinstance(member, discord.Member)
         if support_role is not None and support_role not in member.roles and not member.guild_permissions.manage_channels:
-            await interaction.response.send_message(view=ui.error("Not allowed", "Only support staff can claim tickets."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not allowed", "Only support staff can claim tickets."), ephemeral=True)
             return
 
         if ticket.get("claimed_by"):
             claimer = guild.get_member(ticket["claimed_by"])
             claimer_text = claimer.mention if claimer else f"<@{ticket['claimed_by']}>"
-            await interaction.response.send_message(view=ui.warn("Already claimed", f"This ticket is already claimed by {claimer_text}."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.warn("Already claimed", f"This ticket is already claimed by {claimer_text}."), ephemeral=True)
             return
 
         await storage.update_ticket(guild.id, interaction.channel.id, claimed_by=member.id)  # type: ignore[union-attr]
-        await interaction.response.send_message(view=ui.success("Ticket claimed", f"{member.mention} is now handling this ticket."))
+        await interaction.response.send_message(embed=ui.success("Ticket claimed", f"{member.mention} is now handling this ticket."))
 
     async def prompt_close(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
@@ -597,13 +589,14 @@ class Tickets(commands.Cog):
             return
         ticket = await storage.get_ticket(guild.id, interaction.channel.id)  # type: ignore[union-attr]
         if ticket is None:
-            await interaction.response.send_message(view=ui.error("Not a ticket", "This channel isn't tracked as a ticket."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not a ticket", "This channel isn't tracked as a ticket."), ephemeral=True)
             return
         if not await self._is_staff_or_opener(interaction, ticket):
-            await interaction.response.send_message(view=ui.error("Not allowed", "Only staff or the ticket opener can close this."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Not allowed", "Only staff or the ticket opener can close this."), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ConfirmCloseView(self), ephemeral=True)
+        confirm_view = ConfirmCloseView(self)
+        await interaction.response.send_message(embed=confirm_view.embed, view=confirm_view, ephemeral=True)
 
     async def close_ticket(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
@@ -613,10 +606,14 @@ class Tickets(commands.Cog):
 
         ticket = await storage.get_ticket(guild.id, channel.id)
         if ticket is None:
-            await interaction.response.edit_message(view=ui.error("Not a ticket", "This channel isn't tracked as a ticket."))
+            await interaction.response.edit_message(
+                embed=ui.error("Not a ticket", "This channel isn't tracked as a ticket."), view=None
+            )
             return
 
-        await interaction.response.edit_message(view=ui.info("Closing ticket…", "Generating transcript and deleting the channel."))
+        await interaction.response.edit_message(
+            embed=ui.info("Closing ticket…", "Generating transcript and deleting the channel."), view=None
+        )
 
         transcript_file = await self._build_transcript(channel)
         await storage.update_ticket(guild.id, channel.id, status="closed", closed_by=interaction.user.id)
@@ -627,24 +624,17 @@ class Tickets(commands.Cog):
             log_channel = guild.get_channel(log_channel_id)
             if isinstance(log_channel, discord.TextChannel):
                 opener = guild.get_member(ticket["opener"])
-                # Components V2 messages hide plain attachments by default —
-                # a File component referencing attachment://<name> is what
-                # actually makes the transcript visible/downloadable inline.
-                summary = discord.ui.Container(
-                    *ui.title_and_body(
-                        f"Ticket closed: #{channel.name}",
+                summary_embed = ui.build_embed(
+                    title=f"Ticket closed: #{channel.name}",
+                    description=(
                         f"**Type:** {ticket.get('type') or 'n/a'}\n"
                         f"**Opened by:** {opener.mention if opener else ticket['opener']}\n"
                         f"**Closed by:** {interaction.user.mention}\n"
-                        f"**Reason for opening:** {ticket.get('reason', 'n/a')}",
-                        level="###",
+                        f"**Reason for opening:** {ticket.get('reason', 'n/a')}"
                     ),
-                    discord.ui.File(f"attachment://{transcript_file.filename}"),
                 )
-                view = discord.ui.LayoutView(timeout=None)
-                view.add_item(summary)
                 try:
-                    await log_channel.send(view=view, files=[transcript_file])
+                    await log_channel.send(embed=summary_embed, file=transcript_file)
                 except discord.HTTPException:
                     log.warning("Failed to send ticket transcript in guild %s", guild.id)
 
@@ -690,12 +680,12 @@ class Tickets(commands.Cog):
     # -------------------------------------------------- error handler
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -711,11 +701,11 @@ async def setup(bot: commands.Bot) -> None:
     # *actual* panel (real options) so the dropdown looks right even
     # right after a restart, before anyone has touched it.
     generic_button_view = ui.PersistentView(timeout=None)
-    generic_button_view.add_item(discord.ui.Container(discord.ui.ActionRow(TicketOpenButton(cog))))
+    generic_button_view.add_item(TicketOpenButton(cog))
     bot.add_view(generic_button_view)
 
     generic_select_view = ui.PersistentView(timeout=None)
-    generic_select_view.add_item(discord.ui.Container(discord.ui.ActionRow(TicketTypeSelect(cog, []))))
+    generic_select_view.add_item(TicketTypeSelect(cog, []))
     bot.add_view(generic_select_view)
 
     bot.add_view(TicketControlView(cog))

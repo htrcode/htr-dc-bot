@@ -95,7 +95,7 @@ class Announce(commands.Cog):
     ) -> None:
         for label, url in (("author_icon", author_icon), ("image_url", image_url), ("thumbnail_url", thumbnail_url), ("footer_icon", footer_icon)):
             if not ui.is_valid_url(url):
-                await interaction.response.send_message(view=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
+                await interaction.response.send_message(embed=ui.error("Invalid URL", f"`{label}` must be a full `http(s)://` link."), ephemeral=True)
                 return
 
         modal = AnnounceDescriptionModal(
@@ -125,7 +125,7 @@ class Announce(commands.Cog):
         footer_text: str | None,
         footer_icon: str | None,
     ) -> None:
-        view = ui.RichCardView(
+        embed, view = ui.rich_card(
             title=title,
             description=description,
             author_name=author_name,
@@ -136,23 +136,23 @@ class Announce(commands.Cog):
             footer_icon=footer_icon,
         )
         try:
-            await channel.send(view=view)
+            await channel.send(embed=embed, view=view)
         except discord.Forbidden:
-            await interaction.response.send_message(view=ui.error("Missing permissions", f"I can't post in {channel.mention}."), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Missing permissions", f"I can't post in {channel.mention}."), ephemeral=True)
             return
         except discord.HTTPException as exc:
-            await interaction.response.send_message(view=ui.error("Couldn't post announcement", str(exc)), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error("Couldn't post announcement", str(exc)), ephemeral=True)
             return
 
-        await interaction.response.send_message(view=ui.success("Announcement posted", f"Posted in {channel.mention}."), ephemeral=True)
+        await interaction.response.send_message(embed=ui.success("Announcement posted", f"Posted in {channel.mention}."), ephemeral=True)
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 

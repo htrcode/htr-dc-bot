@@ -1,8 +1,8 @@
 # Hosting Support Bot
 
 A Python Discord bot built on **discord.py 2.6+**, using slash commands and
-**Components V2** for bot replies, plus standard Discord embeds for the
-configurable multi-level `/embed` menu builder. Built for a game/web hosting
+standard Discord embeds for every reply and for the configurable
+multi-level `/embed` menu builder. Built for a game/web hosting
 server: moderation tools, a full
 multi-section ticket system, reviews, configurable dropdown panels,
 announcements, a rate-limited DM broadcast tool, giveaways, and polls.
@@ -52,7 +52,7 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 **Branding** (`cogs/utility.py`)
 - `/branding-tagline [text]` — sets a short line (e.g. `HectorHosting •
   Fast • Secure • Reliable`) that automatically appears directly under
-  the title of **every** Components V2 message the bot sends, across
+  the top of **every** embed the bot sends, across
   every command — success/error/info replies, ticket panels, ticket
   channels, reviews, giveaways, announcements, DM broadcasts, and the
   dropdown panels cog. Bot-wide (not per-server), takes effect
@@ -71,7 +71,7 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   in (nothing is sent until this is set); `ping` toggles a mention above
   the card (on by default)
 - `/welcome-message title [ticket_channel] [website_url] [...] [footer_icon]`
-  — same Components V2 card style as `/announce`/`/dm-all`: title
+  — same embed card style as `/announce`/`/dm-all`: title
   required (a modal collects the required description), everything else
   optional — author, image, thumbnail, footer, plus up to 5 link
   buttons (a ticket-channel jump link, a website link, and 3 more custom
@@ -139,8 +139,8 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
 - `/announce channel title [author_name] [author_icon] [image_url]
   [thumbnail_url] [footer_text] [footer_icon]` — title is required (and
   a modal collects the required, multi-line description); everything
-  else is optional. Renders as a flat, embed-style Components V2 card
-  with no colored side bar.
+  else is optional. Renders as a normal embed card with a purple side
+  bar.
 
 **DM broadcast** (`cogs/broadcast.py`)
 - `/dm-all title [ticket_channel] [website_url] [website_label]
@@ -219,9 +219,9 @@ announcements, a rate-limited DM broadcast tool, giveaways, and polls.
   Edit the `STATUSES` tuple and `STATUS_INTERVAL_SECONDS` near the top of
   `main.py` to change the text or timing.
 
-Everything replies with **Components V2** cards (`utils/ui.py`) instead
-of classic embeds. Cards are flat/neutral — no colored side bar — with
-status communicated through the ✅/❌/⚠️/ℹ️ prefix instead. Permission
+Everything replies with normal Discord embeds (`utils/ui.py`) with a
+professional purple accent color (`#6D28D9`). Status is also shown
+through the ✅/❌/⚠️/ℹ️ prefix. Permission
 and API errors are caught everywhere and turned into a friendly
 ephemeral message instead of a stack trace or a silent failure.
 
@@ -329,7 +329,7 @@ no extra config needed.
 main.py               entry point: intents, cog loading, command sync, global error handler
 config.py              loads & validates .env
 utils/storage.py       JSON-backed persistence (per-guild config, tickets, warnings)
-utils/ui.py             shared Components V2 status-card builder
+utils/ui.py             shared normal-embed card builder (purple accent)
 utils/time_parse.py    "10m" / "2h" / "1d" duration parsing for /timeout
 utils/checks.py        role-hierarchy safety checks
 cogs/moderation.py      kick/ban/timeout/warn/purge/lock/etc.

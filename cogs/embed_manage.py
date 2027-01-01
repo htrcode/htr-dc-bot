@@ -191,8 +191,8 @@ class EditMainModal(discord.ui.Modal, title="Edit — Main embed"):
             default=draft.get("footer") or None,
         )
         self.color_input = discord.ui.TextInput(
-            label="Embed color (name or hex, e.g. #5865F2)",
-            placeholder="blurple, midnight, #5865F2",
+            label="Embed color (name or hex, e.g. #6D28D9)",
+            placeholder="purple, midnight, #6D28D9",
             style=discord.TextStyle.short,
             max_length=32,
             required=False,
@@ -484,22 +484,22 @@ class EmbedManage(commands.Cog):
         except discord.HTTPException:
             return
         try:
-            view = await action()
+            result = await action()
         except EmbedError as exc:
-            view = ui.error("Menu error", str(exc))
+            result = ui.error("Menu error", str(exc))
         except discord.Forbidden:
-            view = ui.error("Missing permissions", "I do not have permission to do that.")
+            result = ui.error("Missing permissions", "I do not have permission to do that.")
         except discord.HTTPException as exc:
             log.warning("Embed manage Discord error in guild %s: %s", interaction.guild_id, exc)
-            view = ui.error(
+            result = ui.error(
                 "Discord error",
                 "Discord rejected that action. Check my channel permissions and try again.",
             )
         except Exception:
             log.exception("Embed manage command failed in guild %s", interaction.guild_id)
-            view = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
+            result = ui.error("Something went wrong", "That command hit an unexpected error and has been logged.")
         try:
-            await interaction.followup.send(view=view, ephemeral=True)
+            await interaction.followup.send(**ui.card_kwargs(result), ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -524,12 +524,12 @@ class EmbedManage(commands.Cog):
         if ticket_channel is not None:
             if getattr(ticket_channel, "guild", None) is not None and ticket_channel.guild.id != guild.id:
                 await interaction.response.send_message(
-                    view=ui.error("Wrong server", "Pick a ticket channel from this server."), ephemeral=True
+                    embed=ui.error("Wrong server", "Pick a ticket channel from this server."), ephemeral=True
                 )
                 return
             if not isinstance(ticket_channel, discord.TextChannel):
                 await interaction.response.send_message(
-                    view=ui.error("Invalid channel", "Pick a normal text channel."), ephemeral=True
+                    embed=ui.error("Invalid channel", "Pick a normal text channel."), ephemeral=True
                 )
                 return
             ticket_channel_id = ticket_channel.id
@@ -590,17 +590,17 @@ class EmbedManage(commands.Cog):
 
     async def _modal_error(self, interaction: discord.Interaction, title: str, message: str) -> None:
         try:
-            await interaction.response.send_message(view=ui.error(title, message), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error(title, message), ephemeral=True)
         except discord.HTTPException:
             pass
 
     async def _send_draft_view(self, interaction: discord.Interaction, key: tuple[int, int], draft: dict) -> None:
         view = self._draft_view(key, draft)
         try:
-            await interaction.response.send_message(view=view, ephemeral=True)
+            await interaction.response.send_message(embed=view.embed, view=view, ephemeral=True)
         except discord.HTTPException:
             try:
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=view.embed, view=view, ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -634,19 +634,14 @@ class EmbedManage(commands.Cog):
             "• After saving: `/embed preview embed:<name>`, then `/embed publish embed:<name> channel:#...`.",
         ])
 
-    def _draft_view(self, key: tuple[int, int], draft: dict) -> discord.ui.LayoutView:
-        view = discord.ui.LayoutView(timeout=1800)
-        items: list[discord.ui.Item] = ui.title_and_body("Quick build", self._draft_summary(draft))
-        items.append(discord.ui.ActionRow(
-            BuilderButton("Categories", discord.ButtonStyle.secondary, self._open_categories, key),
-            BuilderButton("Locations", discord.ButtonStyle.secondary, self._open_locations, key),
-            BuilderButton("Machines", discord.ButtonStyle.secondary, self._open_machines, key),
-        ))
-        items.append(discord.ui.ActionRow(
-            BuilderButton("Save menu", discord.ButtonStyle.success, self._save_draft, key),
-            BuilderButton("Cancel", discord.ButtonStyle.danger, self._cancel_draft, key),
-        ))
-        view.add_item(discord.ui.Container(*items))
+    def _draft_view(self, key: tuple[int, int], draft: dict) -> ui.PersistentView:
+        view = ui.PersistentView(timeout=1800)
+        view.embed = ui.build_embed(title="Quick build", description=self._draft_summary(draft))
+        view.add_item(BuilderButton("Categories", discord.ButtonStyle.secondary, self._open_categories, key))
+        view.add_item(BuilderButton("Locations", discord.ButtonStyle.secondary, self._open_locations, key))
+        view.add_item(BuilderButton("Machines", discord.ButtonStyle.secondary, self._open_machines, key))
+        view.add_item(BuilderButton("Save menu", discord.ButtonStyle.success, self._save_draft, key))
+        view.add_item(BuilderButton("Cancel", discord.ButtonStyle.danger, self._cancel_draft, key))
         return view
 
     async def _require_draft(
@@ -656,7 +651,7 @@ class EmbedManage(commands.Cog):
         if guild is None or guild.id != key[0] or interaction.user.id != key[1]:
             try:
                 await interaction.response.send_message(
-                    view=ui.error("Not allowed", "This quick-build card belongs to another administrator."),
+                    embed=ui.error("Not allowed", "This quick-build card belongs to another administrator."),
                     ephemeral=True,
                 )
             except discord.HTTPException:
@@ -666,7 +661,7 @@ class EmbedManage(commands.Cog):
         if draft is None:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "Quick build expired",
                         "Run `/embed-manage build` again to start a new menu.",
                     ),
@@ -685,7 +680,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         "The category descriptions are too long for one Discord popup. "
                         "Shorten them or edit the saved menu with `/embed-edit`.",
@@ -705,7 +700,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         "The location descriptions are too long for one Discord popup. "
                         "Shorten them or edit the saved menu with `/embed-edit`.",
@@ -725,7 +720,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         f"Your machine lines are {len(current)} characters, but one Discord popup can hold "
                         f"about {MODAL_TEXT_LIMIT}. Use fewer/shorter lines, or use `all` for categories "
@@ -742,7 +737,7 @@ class EmbedManage(commands.Cog):
         self, interaction: discord.Interaction, title: str, message: str
     ) -> None:
         try:
-            await interaction.response.send_message(view=ui.error(title, message), ephemeral=True)
+            await interaction.response.send_message(embed=ui.error(title, message), ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -836,7 +831,7 @@ class EmbedManage(commands.Cog):
             })
         except EmbedError as exc:
             try:
-                await interaction.followup.send(view=ui.error("Menu not saved", str(exc)), ephemeral=True)
+                await interaction.followup.send(embed=ui.error("Menu not saved", str(exc)), ephemeral=True)
             except discord.HTTPException:
                 pass
             return
@@ -844,7 +839,7 @@ class EmbedManage(commands.Cog):
             log.exception("Quick build save failed in guild %s", key[0])
             try:
                 await interaction.followup.send(
-                    view=ui.error("Menu not saved", "Something went wrong while saving. The error was logged."),
+                    embed=ui.error("Menu not saved", "Something went wrong while saving. The error was logged."),
                     ephemeral=True,
                 )
             except discord.HTTPException:
@@ -862,10 +857,10 @@ class EmbedManage(commands.Cog):
         )
         result = ui.success("Menu built", message)
         try:
-            await interaction.edit_original_response(view=result)
+            await interaction.edit_original_response(embed=result, view=None)
         except discord.HTTPException:
             try:
-                await interaction.followup.send(view=result, ephemeral=True)
+                await interaction.followup.send(embed=result, ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -877,7 +872,8 @@ class EmbedManage(commands.Cog):
         self._drafts.pop(key, None)
         try:
             await interaction.response.edit_message(
-                view=ui.info("Quick build cancelled", "Nothing was saved. Run `/embed-manage build` to start again.")
+                embed=ui.info("Quick build cancelled", "Nothing was saved. Run `/embed-manage build` to start again."),
+                view=None,
             )
         except discord.HTTPException:
             pass
@@ -941,20 +937,15 @@ class EmbedManage(commands.Cog):
             "• **Save changes** saves to the database and updates the published message.",
         ])
 
-    def _edit_view(self, key: tuple, draft: dict) -> discord.ui.LayoutView:
-        view = discord.ui.LayoutView(timeout=1800)
-        items: list[discord.ui.Item] = ui.title_and_body("Edit saved menu", self._edit_summary(draft))
-        items.append(discord.ui.ActionRow(
-            BuilderButton("Main embed", discord.ButtonStyle.secondary, self._edit_open_main, key),
-            BuilderButton("Categories", discord.ButtonStyle.secondary, self._edit_open_categories, key),
-            BuilderButton("Locations", discord.ButtonStyle.secondary, self._edit_open_locations, key),
-            BuilderButton("Machines & prices", discord.ButtonStyle.secondary, self._edit_open_machines, key),
-        ))
-        items.append(discord.ui.ActionRow(
-            BuilderButton("Save changes", discord.ButtonStyle.success, self._edit_save, key),
-            BuilderButton("Cancel", discord.ButtonStyle.danger, self._edit_cancel, key),
-        ))
-        view.add_item(discord.ui.Container(*items))
+    def _edit_view(self, key: tuple, draft: dict) -> ui.PersistentView:
+        view = ui.PersistentView(timeout=1800)
+        view.embed = ui.build_embed(title="Edit saved menu", description=self._edit_summary(draft))
+        view.add_item(BuilderButton("Main embed", discord.ButtonStyle.secondary, self._edit_open_main, key))
+        view.add_item(BuilderButton("Categories", discord.ButtonStyle.secondary, self._edit_open_categories, key))
+        view.add_item(BuilderButton("Locations", discord.ButtonStyle.secondary, self._edit_open_locations, key))
+        view.add_item(BuilderButton("Machines & prices", discord.ButtonStyle.secondary, self._edit_open_machines, key))
+        view.add_item(BuilderButton("Save changes", discord.ButtonStyle.success, self._edit_save, key))
+        view.add_item(BuilderButton("Cancel", discord.ButtonStyle.danger, self._edit_cancel, key))
         return view
 
     async def _require_edit_draft(self, interaction: discord.Interaction, key: tuple) -> dict | None:
@@ -962,7 +953,7 @@ class EmbedManage(commands.Cog):
         if guild is None or len(key) != 3 or guild.id != key[0] or interaction.user.id != key[1]:
             try:
                 await interaction.response.send_message(
-                    view=ui.error("Not allowed", "This edit card belongs to another administrator."),
+                    embed=ui.error("Not allowed", "This edit card belongs to another administrator."),
                     ephemeral=True,
                 )
             except discord.HTTPException:
@@ -972,7 +963,7 @@ class EmbedManage(commands.Cog):
         if draft is None:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "Edit session expired",
                         "Run `/embed-manage edit` again to open the saved menu.",
                     ),
@@ -988,10 +979,10 @@ class EmbedManage(commands.Cog):
     ) -> None:
         view = self._edit_view(key, draft)
         try:
-            await interaction.response.send_message(view=view, ephemeral=True)
+            await interaction.response.send_message(embed=view.embed, view=view, ephemeral=True)
         except discord.HTTPException:
             try:
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=view.embed, view=view, ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -1009,7 +1000,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         "The category descriptions are too long for one Discord popup. "
                         "Shorten them or edit one part with `/embed-edit`.",
@@ -1029,7 +1020,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         "The location descriptions are too long for one Discord popup. "
                         "Shorten them or edit one part with `/embed-edit`.",
@@ -1049,7 +1040,7 @@ class EmbedManage(commands.Cog):
         if len(current) > MODAL_TEXT_LIMIT:
             try:
                 await interaction.response.send_message(
-                    view=ui.error(
+                    embed=ui.error(
                         "List too long",
                         f"Your machine lines are {len(current)} characters, but one Discord popup can hold "
                         f"about {MODAL_TEXT_LIMIT}. Edit one plan at a time with `/embed-edit`, or keep "
@@ -1088,7 +1079,7 @@ class EmbedManage(commands.Cog):
             clean_footer = normalize_optional_paragraph(
                 footer.strip() or None, field="Main embed footer", max_len=LIMITS["EMBED_FOOTER"]
             )
-            color_text = color.strip() or (draft.get("color") or "#5865F2")
+            color_text = color.strip() or (draft.get("color") or "#6D28D9")
             clean_color = parse_color(color_text, field="Main embed color")
             assert_embed_total(clean_title, clean_description, clean_footer or "", label="Main embed")
         except EmbedError as exc:
@@ -1215,7 +1206,7 @@ class EmbedManage(commands.Cog):
         if not any(dirty.get(name) for name in ("main", "categories", "locations", "machines")):
             try:
                 await interaction.followup.send(
-                    view=ui.info(
+                    embed=ui.info(
                         "Nothing changed",
                         "Pick a section and change something first, then click **Save changes**.",
                     ),
@@ -1246,14 +1237,14 @@ class EmbedManage(commands.Cog):
             )
         except EmbedError as exc:
             try:
-                await interaction.followup.send(view=ui.error("Changes not saved", str(exc)), ephemeral=True)
+                await interaction.followup.send(embed=ui.error("Changes not saved", str(exc)), ephemeral=True)
             except discord.HTTPException:
                 pass
             return
         except discord.HTTPException:
             try:
                 await interaction.followup.send(
-                    view=ui.error("Discord error", "Discord rejected that action. Try again."),
+                    embed=ui.error("Discord error", "Discord rejected that action. Try again."),
                     ephemeral=True,
                 )
             except discord.HTTPException:
@@ -1263,7 +1254,7 @@ class EmbedManage(commands.Cog):
             log.exception("Edit save failed in guild %s", key[0])
             try:
                 await interaction.followup.send(
-                    view=ui.error("Changes not saved", "Something went wrong while saving. The error was logged."),
+                    embed=ui.error("Changes not saved", "Something went wrong while saving. The error was logged."),
                     ephemeral=True,
                 )
             except discord.HTTPException:
@@ -1286,10 +1277,10 @@ class EmbedManage(commands.Cog):
         )
         result = ui.success("Menu updated", message)
         try:
-            await interaction.edit_original_response(view=result)
+            await interaction.edit_original_response(embed=result, view=None)
         except discord.HTTPException:
             try:
-                await interaction.followup.send(view=result, ephemeral=True)
+                await interaction.followup.send(embed=result, ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -1301,10 +1292,11 @@ class EmbedManage(commands.Cog):
         self._edit_drafts.pop(key, None)
         try:
             await interaction.response.edit_message(
-                view=ui.info(
+                embed=ui.info(
                     "Edit cancelled",
                     "No changes were saved. Run `/embed-manage edit` to edit a saved menu again.",
-                )
+                ),
+                view=None,
             )
         except discord.HTTPException:
             pass
@@ -1379,12 +1371,12 @@ class EmbedManage(commands.Cog):
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
-        view = _friendly_error(error)
+        embed = _friendly_error(error)
         try:
             if interaction.response.is_done():
-                await interaction.followup.send(view=view, ephemeral=True)
+                await interaction.followup.send(embed=embed, ephemeral=True)
             else:
-                await interaction.response.send_message(view=view, ephemeral=True)
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
             pass
 
