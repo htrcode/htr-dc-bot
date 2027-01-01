@@ -29,8 +29,10 @@ BRAND_TAGLINE: str | None = None
 
 # Thin gray horizontal line shown in every embed card. Normal embeds have
 # no native separator component, so a line of box-drawing characters in
-# subtext gives the same subtle divider as the reference cards.
-DIVIDER = "-# " + "─" * 30
+# subtext gives the same subtle divider as the reference cards. Long enough
+# to span most of the card width, short enough not to wrap on phones.
+DIVIDER_WIDTH = 40
+DIVIDER = "-# " + "─" * DIVIDER_WIDTH
 EMBED_TOTAL_LIMIT = 6000
 
 
@@ -85,10 +87,14 @@ def decorate_embed(embed: discord.Embed) -> discord.Embed:
     if body:
         lines.append(body)
         lines.append(DIVIDER)
+    body_added = bool(lines)
     if lines:
         embed.description = _fit_description(embed, "\n".join(lines))
     fields = list(embed.fields)
     if fields:
+        # Header divider above the fields, when the card has no body line.
+        if has_header and not body_added:
+            embed.description = _fit_description(embed, DIVIDER)
         last = fields[-1]
         value = last.value or ""
         if value:
